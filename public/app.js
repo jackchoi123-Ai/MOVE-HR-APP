@@ -11,7 +11,7 @@ pend:'Leave waiting for approval',none:'Nothing waiting',upcoming:'Leave in the 
 noSalary:'no basic salary',noIc:'no IC / passport',noBank:'no bank account',noEpf:'no EPF no.',probEnd:'Probation ending (confirm date within 30 days)',
 s_list:'Staff list',addStaff:'Add staff',sync:'Sync from other MOVE apps',syncing:'Syncing…',syncRes:'{app}: {a} new, {u} updated',syncErr:'{app}: not reachable',notLinked:'Not linked to the other MOVE apps yet (HR_LINK_KEY)',
 staffNo:'Staff no.',name:'Name',dept:'Department',pos:'Job title',join:'Join date',src:'Source',status:'Status',
-st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',src_aftersales:'After Sales',kind:'Staff type',k_C:'C · Founding team',k_M:'M · Management',k_B:'B · Staff',noAuto:'Leave blank for the next MIT number',
+st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',src_aftersales:'After Sales',kind:'Staff type',k_C:'C · Founding team',k_M:'M · Management',k_B:'B · Staff',k_I:'I · Part-time',k_T:'T · Commission-only / trial (no basic)',noAuto:'Leave blank for the next MIT number',
 srcOff:'Account disabled in {app}',syncNote:'Name, job title, phone and email come from the {app} app and are refreshed on every sync. Everything else is kept here.',
 secPersonal:'Personal',secJob:'Employment',secPay:'Salary, bank & statutory',secLeave:'Leave this year',
 ic:'IC / passport no.',dob:'Date of birth',gender:'Gender',g_M:'Male',g_F:'Female',nat:'Citizenship',nat_MY:'Malaysian',nat_PR:'Permanent resident',nat_FW:'Foreign worker',
@@ -59,7 +59,7 @@ pend:'待批请假',none:'暂无待批',upcoming:'未来 14 天请假',todo:'待
 noSalary:'未设底薪',noIc:'没有身份证/护照',noBank:'没有银行户口',noEpf:'没有 EPF 号码',probEnd:'试用期即将结束（30 天内转正）',
 s_list:'员工名单',addStaff:'新增员工',sync:'从其他 MOVE 系统同步',syncing:'同步中…',syncRes:'{app}：新增 {a}，更新 {u}',syncErr:'{app}：连不上',notLinked:'还没有连接其他 MOVE 系统（HR_LINK_KEY）',
 staffNo:'员工编号',name:'姓名',dept:'部门',pos:'职位',join:'入职日期',src:'来源',status:'状态',
-st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',src_aftersales:'售后系统',kind:'员工类别',k_C:'C · 开创型',k_M:'M · 管理型',k_B:'B · Staff',noAuto:'留空则自动编下一个 MIT 编号',
+st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',src_aftersales:'售后系统',kind:'员工类别',k_C:'C · 开创型',k_M:'M · 管理型',k_B:'B · Staff',k_I:'I · 兼职',k_T:'T · 无底薪合作销售 / 试用',noAuto:'留空则自动编下一个 MIT 编号',
 srcOff:'{app} 里的账号已停用',syncNote:'姓名、职位、电话和电邮来自{app}，每次同步会更新。其他资料保存在 HR 系统。',
 secPersonal:'个人资料',secJob:'雇佣资料',secPay:'薪资、银行与法定缴款',secLeave:'今年假期',
 ic:'身份证 / 护照号码',dob:'出生日期',gender:'性别',g_M:'男',g_F:'女',nat:'国籍',nat_MY:'马来西亚公民',nat_PR:'永久居民',nat_FW:'外籍劳工',
@@ -230,7 +230,7 @@ function staffForm(id){
   modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
   ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
   <div class="sec">${T('secPersonal')}</div><div class="grid">
-  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMB]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B'],(s.no||'').match(/^MIT-([CMB])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBIT]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T'],(s.no||'').match(/^MIT-([CMBIT])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
   ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
   ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
   ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>

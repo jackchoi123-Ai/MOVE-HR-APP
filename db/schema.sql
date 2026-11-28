@@ -160,7 +160,8 @@ ON CONFLICT (key) DO NOTHING;
 -- Public holidays are entered by HR in Settings (national + Negeri Sembilan state holidays each year).
 
 -- ---------- one staff no. per person across all MOVE apps (migration: MIT numbers) ----------
--- staff_no is now MIT-C0001 / MIT-M0002 / MIT-B0003: one running number for the whole company, letter = founding team / management / staff.
+-- staff_no is now MIT-C0001 / MIT-M0002 / MIT-B0003: one running number for the whole company,
+-- letter = C founding team / M management / B staff / I part-time / T commission-only sales partner or trial.
 -- A person can have accounts in several apps; each account is linked here, so the same person is never registered twice.
 CREATE TABLE IF NOT EXISTS staff_accounts (
   id serial PRIMARY KEY,
@@ -173,6 +174,7 @@ CREATE TABLE IF NOT EXISTS staff_accounts (
 );
 CREATE INDEX IF NOT EXISTS staff_accounts_staff ON staff_accounts (staff_id);
 -- the running number can never be used twice, whatever the letter
-CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_seq ON staff ((substring(staff_no from '^MIT-[CMB]([0-9]+)$'))) WHERE staff_no ~ '^MIT-[CMB][0-9]+$';
+DROP INDEX IF EXISTS staff_mit_seq;
+CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_seq2 ON staff ((substring(staff_no from '^MIT-[CMBIT]([0-9]+)$'))) WHERE staff_no ~ '^MIT-[CMBIT][0-9]+$';
 ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_source_check;
 ALTER TABLE staff ADD CONSTRAINT staff_source_check CHECK (source IN ('manual', 'accounting', 'sales', 'production', 'aftersales'));
