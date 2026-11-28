@@ -3,7 +3,8 @@ import { sql } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
 import { can, canManage } from '@/lib/perms';
 import { computeSlip } from '@/lib/payroll';
-import { APPS, staffFeed } from '@/lib/links';
+import { APPS, staffFeed, assignStaffNos } from '@/lib/links';
+import { KINDS, MIT_RE, withNextStaffNo, withKind, staffForAccount } from '@/lib/staffno';
 import { dd } from '@/lib/fmt';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ const time = v => { const s = str(v, 5); if (!s) return null; if (!/^([01]\d|2[0
 const month = v => { const s = str(v, 7); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) throw new Err('t_baddate'); return s; };
 const need = (me, p) => { if (!can(me, p)) throw new Err('t_denied'); };
 const audit = (who, action, detail) => sql`INSERT INTO audit (who, action, detail) VALUES (${who}, ${action}, ${detail ?? null})`;
-const DEPTS = ['SALES', 'PRODUCTION', 'ACCOUNT', 'ADMINISTRATION', 'HR', 'LOGISTIC', 'MANAGEMENT', 'BUSINESS DEVELOPMENT', 'R&D'];
+const DEPTS = ['SALES', 'PRODUCTION', 'ACCOUNT', 'ADMINISTRATION', 'HR', 'LOGISTIC', 'MANAGEMENT', 'BUSINESS DEVELOPMENT', 'R&D', 'AFTER SALES'];
 const LTYPES = ['AL', 'SL', 'HL', 'ML', 'PL', 'UL', 'CL', 'RL'];
 const ATT = ['present', 'late', 'absent', 'half', 'leave', 'off', 'ph'];
 const monthEnd = m => { const [y, mo] = m.split('-').map(Number); return `${m}-${String(new Date(y, mo, 0).getDate()).padStart(2, '0')}`; };
@@ -117,6 +118,12 @@ const A = {
         basic = ${payF ? v.basic : s.basic}, allowance = ${payF ? v.allowance : s.allowance}, bank_name = ${payF ? v.bank_name : s.bank_name},
         bank_acc = ${payF ? v.bank_acc : s.bank_acc}, updated_at = now() WHERE id = ${s.id}`;
       const ch = [];
+      const newNo = withKind(s.staff_no, b.kind);
+      if (newNo !== s.staff_no) {
+        await sql`UPDATE staff SET staff_no = ${newNo} WHERE id = ${s.id}`;
+        await sql`UPDATE staff SET reports_to = ${newNo} WHERE reports_to = ${s.staff_no}`;
+        ch.push(`${s.staff_no} → ${newNo}`);
+      }
       if (payF && (Number(s.basic) !== v.basic || Number(s.allowance) !== v.allowance)) ch.push(`salary ${s.basic}+${s.allowance} → ${v.basic}+${v.allowance}`);
       if (s.status !== v.status) ch.push(`${s.status} → ${v.status}`);
       await audit(me.username, 'Edited staff', `${s.staff_no} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ''}`);
@@ -124,24 +131,29 @@ const A = {
     }
     let no = str(b.no, 20).toUpperCase();
     if (no && !/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(no)) throw new Err('t_nofmt');
-    if (!no) {
-      const x = await sql`SELECT COALESCE(MAX(substring(staff_no from '^HR-([0-9]+)$')::int), 0) + 1 AS n FROM staff`;
-      no = 'HR-' + String(x[0].n).padStart(4, '0');
-    }
     const v = { ...f, basic: payF?.basic ?? 0, allowance: payF?.allowance ?? 0, bank_name: payF?.bank_name ?? null, bank_acc: payF?.bank_acc ?? null };
-    const r = await sql`INSERT INTO staff (staff_no, name, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
+    const ins = async no => (await sql`INSERT INTO staff (staff_no, name, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
         emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, basic, allowance, bank_name, bank_acc, created_by)
       VALUES (${no}, ${v.name}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
         ${v.phone}, ${v.email}, ${v.address}, ${v.emergency}, ${v.emp_type}, ${v.status}, ${v.join_date}, ${v.confirm_date}, ${v.end_date},
         ${v.epf_no}, ${v.socso_no}, ${v.tax_no}, ${v.notes}, ${v.al_days}, ${v.basic}, ${v.allowance}, ${v.bank_name}, ${v.bank_acc}, ${me.username})
-      ON CONFLICT (staff_no) DO NOTHING RETURNING id`;
-    if (!r[0]) throw new Err('t_noexists');
+      ON CONFLICT (staff_no) DO NOTHING RETURNING id`)[0]?.id;
+    let id;
+    if (no) {
+      id = await ins(no);
+      if (!id) throw new Err('t_noexists');
+    } else {
+      // next company-wide number, e.g. MIT-B0006
+      ({ id, no } = await withNextStaffNo(KINDS.includes(b.kind) ? b.kind : 'B', ins));
+    }
     await audit(me.username, 'Added staff', `${no} · ${v.name} · ${v.dept}`);
-    return { ok: true, id: r[0].id };
+    return { ok: true, id };
   },
 
-  // Pull staff accounts from the Accounting, Sales and Production apps.
-  // Name, job title, phone, email and the account's active flag come from the source app; everything HR keeps here is left alone.
+  // Pull staff accounts from the other MOVE apps. One person = one HR record and one MIT-… number,
+  // however many apps they have an account in (accounts are linked in staff_accounts).
+  // Name, job title, phone and email come from the app the person was first synced from; HR's own fields are left alone.
+  // Afterwards each app is told the HR number for its accounts, so every system shows the same staff no.
   async staffSync(me) {
     need(me, 'sync');
     const out = [];
@@ -149,6 +161,7 @@ const A = {
       let feed;
       try { feed = await staffFeed(app); } catch (e) { out.push({ app: app.key, error: String(e.message || e) }); continue; }
       let add = 0, upd = 0;
+      const assign = [];
       for (const p of feed.staff || []) {
         const user = str(p.username, 60); if (!user) continue;
         let dept = str(p.dept, 40).toUpperCase() || app.dept;
@@ -157,28 +170,23 @@ const A = {
         const name = str(p.name, 120) || user, pos = opt(p.position, 80), phone = opt(p.phone, 40), email = opt(p.email, 120);
         const on = p.active !== false, join = p.joinDate && /^\d{4}-\d{2}-\d{2}/.test(p.joinDate) ? String(p.joinDate).slice(0, 10) : null;
         const sid = str(p.staffId, 20).toUpperCase() || null;
-        let s = (await sql`SELECT id FROM staff WHERE source = ${app.key} AND ext_user = ${user}`)[0];
-        if (!s && sid) s = (await sql`SELECT id FROM staff WHERE staff_no = ${sid} AND ext_user IS NULL`)[0];
-        if (s) {
+        const s = await staffForAccount(app, { username: user, staffId: sid, name, level: p.level, dept, position: pos, phone, email, joinDate: join, active: on });
+        if (s.created) add++;
+        else {
           await sql`UPDATE staff SET name = ${name}, position = COALESCE(${pos}, position), phone = COALESCE(${phone}, phone), email = COALESCE(${email}, email),
-            ext_active = ${on}, source = ${app.key}, ext_user = ${user}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now() WHERE id = ${s.id}`;
+            ext_active = ${on}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now()
+            WHERE id = ${s.id} AND source = ${app.key} AND ext_user = ${user}`;
           upd++;
-        } else {
-          let no = sid;
-          if (!no || (await sql`SELECT 1 FROM staff WHERE staff_no = ${no}`)[0]) {
-            const pre = { accounting: 'AC', sales: 'MS', production: 'MP' }[app.key];
-            const x = await sql.query(`SELECT COALESCE(MAX(substring(staff_no from '^${pre}-([0-9]+)$')::int), 0) + 1 AS n FROM staff`);
-            no = pre + '-' + String(x[0].n).padStart(4, '0');
-          }
-          await sql`INSERT INTO staff (staff_no, name, dept, position, phone, email, join_date, status, source, ext_user, ext_active, synced_at, created_by)
-            VALUES (${no}, ${name}, ${dept}, ${pos}, ${phone}, ${email}, ${join}, 'active', ${app.key}, ${user}, ${on}, now(), ${'sync:' + app.key})
-            ON CONFLICT DO NOTHING`;
-          add++;
         }
+        if (app.assign && MIT_RE.test(s.staff_no) && sid !== s.staff_no) assign.push({ username: user, staffId: s.staff_no });
       }
-      out.push({ app: app.key, add, upd });
+      let sent = 0, assignErr = null;
+      if (assign.length) {
+        try { sent = (await assignStaffNos(app, assign)).updated ?? assign.length; } catch (e) { assignErr = String(e.message || e); }
+      }
+      out.push({ app: app.key, add, upd, sent, ...(assignErr ? { assignErr } : {}) });
     }
-    await audit(me.username, 'Synced staff', out.map(o => o.error ? `${o.app}: ${o.error}` : `${o.app}: +${o.add} / ${o.upd}`).join(' · '));
+    await audit(me.username, 'Synced staff', out.map(o => o.error ? `${o.app}: ${o.error}` : `${o.app}: +${o.add} / ${o.upd}${o.sent ? ` · ${o.sent} numbers sent` : ''}${o.assignErr ? ` · numbers not sent (${o.assignErr})` : ''}`).join(' · '));
     return { ok: true, result: out };
   },
 

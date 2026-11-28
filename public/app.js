@@ -11,14 +11,14 @@ pend:'Leave waiting for approval',none:'Nothing waiting',upcoming:'Leave in the 
 noSalary:'no basic salary',noIc:'no IC / passport',noBank:'no bank account',noEpf:'no EPF no.',probEnd:'Probation ending (confirm date within 30 days)',
 s_list:'Staff list',addStaff:'Add staff',sync:'Sync from other MOVE apps',syncing:'Syncing…',syncRes:'{app}: {a} new, {u} updated',syncErr:'{app}: not reachable',notLinked:'Not linked to the other MOVE apps yet (HR_LINK_KEY)',
 staffNo:'Staff no.',name:'Name',dept:'Department',pos:'Job title',join:'Join date',src:'Source',status:'Status',
-st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',
+st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',src_aftersales:'After Sales',kind:'Staff type',k_C:'C · Founding team',k_M:'M · Management',k_B:'B · Staff',noAuto:'Leave blank for the next MIT number',
 srcOff:'Account disabled in {app}',syncNote:'Name, job title, phone and email come from the {app} app and are refreshed on every sync. Everything else is kept here.',
 secPersonal:'Personal',secJob:'Employment',secPay:'Salary, bank & statutory',secLeave:'Leave this year',
 ic:'IC / passport no.',dob:'Date of birth',gender:'Gender',g_M:'Male',g_F:'Female',nat:'Citizenship',nat_MY:'Malaysian',nat_PR:'Permanent resident',nat_FW:'Foreign worker',
 marital:'Tax status (PCB)',mar_single:'Single',mar_married_nw:'Married, spouse not working',mar_married_w:'Married, spouse working',children:'Children (for tax relief)',
 phone:'Phone',email:'Email',address:'Address',emergency:'Emergency contact',reportsTo:'Reports to',empType:'Employment type',ty_perm:'Permanent',ty_contract:'Contract',ty_part:'Part time',ty_intern:'Intern',
 confirm:'Confirmation date',endDate:'Last working day',basic:'Basic salary (RM)',allowance:'Fixed allowance (RM)',bank:'Bank',acc:'Bank account no.',epf:'EPF no.',socso:'SOCSO no.',tax:'Income tax no.',
-alOverride:'Annual leave days (blank = Employment Act minimum)',notes:'Notes',payLocked:'Only HR HOD or Master Admin can change salary and bank details.',noAuto:'Leave blank for the next HR number',
+alOverride:'Annual leave days (blank = Employment Act minimum)',notes:'Notes',payLocked:'Only HR HOD or Master Admin can change salary and bank details.',
 type:'Type',from:'From',to:'To',days:'Days',reason:'Reason',by:'Recorded by',decided:'Decided by',approve:'Approve',reject:'Reject',cancelL:'Cancel leave',newLeave:'Record leave',
 lst_pending:'Pending',lst_approved:'Approved',lst_rejected:'Rejected',lst_cancelled:'Cancelled',directOk:'Approve now (you are an approver)',
 lt_AL:'Annual',lt_SL:'Sick',lt_HL:'Hospitalisation',lt_ML:'Maternity',lt_PL:'Paternity',lt_UL:'Unpaid',lt_CL:'Compassionate',lt_RL:'Replacement',
@@ -59,14 +59,14 @@ pend:'待批请假',none:'暂无待批',upcoming:'未来 14 天请假',todo:'待
 noSalary:'未设底薪',noIc:'没有身份证/护照',noBank:'没有银行户口',noEpf:'没有 EPF 号码',probEnd:'试用期即将结束（30 天内转正）',
 s_list:'员工名单',addStaff:'新增员工',sync:'从其他 MOVE 系统同步',syncing:'同步中…',syncRes:'{app}：新增 {a}，更新 {u}',syncErr:'{app}：连不上',notLinked:'还没有连接其他 MOVE 系统（HR_LINK_KEY）',
 staffNo:'员工编号',name:'姓名',dept:'部门',pos:'职位',join:'入职日期',src:'来源',status:'状态',
-st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',
+st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',src_aftersales:'售后系统',kind:'员工类别',k_C:'C · 开创型',k_M:'M · 管理型',k_B:'B · Staff',noAuto:'留空则自动编下一个 MIT 编号',
 srcOff:'{app} 里的账号已停用',syncNote:'姓名、职位、电话和电邮来自{app}，每次同步会更新。其他资料保存在 HR 系统。',
 secPersonal:'个人资料',secJob:'雇佣资料',secPay:'薪资、银行与法定缴款',secLeave:'今年假期',
 ic:'身份证 / 护照号码',dob:'出生日期',gender:'性别',g_M:'男',g_F:'女',nat:'国籍',nat_MY:'马来西亚公民',nat_PR:'永久居民',nat_FW:'外籍劳工',
 marital:'报税身份（PCB）',mar_single:'单身',mar_married_nw:'已婚，配偶没工作',mar_married_w:'已婚，配偶有工作',children:'孩子人数（税务扣除）',
 phone:'电话',email:'电邮',address:'地址',emergency:'紧急联络人',reportsTo:'汇报对象',empType:'雇佣类型',ty_perm:'长期',ty_contract:'合约',ty_part:'兼职',ty_intern:'实习',
 confirm:'转正日期',endDate:'最后工作日',basic:'底薪 (RM)',allowance:'固定津贴 (RM)',bank:'银行',acc:'银行户口号码',epf:'EPF 号码',socso:'SOCSO 号码',tax:'所得税号码',
-alOverride:'年假天数（留空 = 劳工法令最低标准）',notes:'备注',payLocked:'只有 HR 主管或 Master Admin 可以修改薪资和银行资料。',noAuto:'留空则自动编 HR 编号',
+alOverride:'年假天数（留空 = 劳工法令最低标准）',notes:'备注',payLocked:'只有 HR 主管或 Master Admin 可以修改薪资和银行资料。',
 type:'类型',from:'开始',to:'结束',days:'天数',reason:'原因',by:'登记人',decided:'审批人',approve:'批准',reject:'拒绝',cancelL:'取消请假',newLeave:'登记请假',
 lst_pending:'待批',lst_approved:'已批准',lst_rejected:'已拒绝',lst_cancelled:'已取消',directOk:'直接批准（你有审批权）',
 lt_AL:'年假',lt_SL:'病假',lt_HL:'住院假',lt_ML:'产假',lt_PL:'陪产假',lt_UL:'无薪假',lt_CL:'丧假',lt_RL:'补假',
@@ -108,7 +108,7 @@ const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
 const addD=(s,d)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)};
 const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
 const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
-const DEPTS=['SALES','PRODUCTION','ACCOUNT','ADMINISTRATION','HR','LOGISTIC','MANAGEMENT','BUSINESS DEVELOPMENT','R&D'];
+const DEPTS=['SALES','PRODUCTION','ACCOUNT','ADMINISTRATION','HR','LOGISTIC','MANAGEMENT','BUSINESS DEVELOPMENT','R&D','AFTER SALES'];
 const LT=['AL','SL','HL','ML','PL','UL','CL','RL'];
 const ATT=['present','late','absent','half','leave','off','ph'];
 let me=null,D=null,tab='dash',sub={},MD=null;
@@ -230,7 +230,7 @@ function staffForm(id){
   modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
   ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
   <div class="sec">${T('secPersonal')}</div><div class="grid">
-  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMB]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B'],(s.no||'').match(/^MIT-([CMB])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
   ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
   ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
   ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>
@@ -246,7 +246,7 @@ function staffForm(id){
   ${id?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button>${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
   if(ro)return;
-  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),name:v('fname'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
+  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),kind:$('fkind')?v('fkind'):'',name:v('fname'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
     join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),basic:v('fbasic'),allowance:v('fallow'),bank:v('fbank'),acc:v('facc'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
     if(r){M.classList.remove('on');toast(T('t_saved'));load()}};
