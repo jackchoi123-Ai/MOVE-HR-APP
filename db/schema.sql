@@ -1,0 +1,160 @@
+-- MOVE HR System — database move_hr (Neon)
+-- Used by the HR department only. Staff do not log in: HR records leave and attendance for them.
+-- Guarantees enforced in the database:
+--   * a locked payroll run and its payslips can never be edited or deleted (only Master Admin may unlock the run itself)
+--   * one attendance row per staff per day, one payslip per staff per run, one run per month
+
+CREATE TABLE IF NOT EXISTS users (
+  id serial PRIMARY KEY,
+  username text UNIQUE NOT NULL,
+  password_hash text NOT NULL,
+  name text NOT NULL,
+  role text NOT NULL CHECK (role IN ('MA', 'HOD', 'EXEC')),   -- Master Admin · HR Head of Department · HR Executive
+  position text,                                              -- free-text job title
+  reports_to text,
+  phone text,
+  email text,
+  active boolean NOT NULL DEFAULT true,
+  must_change boolean NOT NULL DEFAULT false,
+  created_by text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key text PRIMARY KEY,
+  value jsonb NOT NULL,
+  updated_by text,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS staff (
+  id serial PRIMARY KEY,
+  staff_no text UNIQUE NOT NULL,                 -- MS-0002 (from the source app) or HR-0001 (created here)
+  name text NOT NULL,
+  ic_no text, dob date, gender text CHECK (gender IN ('M', 'F')),
+  nationality text NOT NULL DEFAULT 'MY' CHECK (nationality IN ('MY', 'PR', 'FW')),     -- Malaysian · Permanent resident · Foreign worker
+  marital text NOT NULL DEFAULT 'single' CHECK (marital IN ('single', 'married_nw', 'married_w')),   -- PCB category 1 / 2 / 3
+  children int NOT NULL DEFAULT 0 CHECK (children BETWEEN 0 AND 20),
+  phone text, email text, address text,
+  emergency text,
+  dept text NOT NULL DEFAULT 'ADMINISTRATION',
+  position text,
+  reports_to text,                               -- staff_no of the direct superior
+  emp_type text NOT NULL DEFAULT 'perm' CHECK (emp_type IN ('perm', 'contract', 'part', 'intern')),
+  status text NOT NULL DEFAULT 'probation' CHECK (status IN ('probation', 'active', 'resigned')),
+  join_date date, confirm_date date, end_date date,
+  basic numeric(12,2) NOT NULL DEFAULT 0 CHECK (basic >= 0),
+  allowance numeric(12,2) NOT NULL DEFAULT 0 CHECK (allowance >= 0),
+  bank_name text, bank_acc text,
+  epf_no text, socso_no text, tax_no text,
+  al_days int CHECK (al_days IS NULL OR al_days BETWEEN 0 AND 60),   -- annual leave override, NULL = Employment Act minimum by years of service
+  source text NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'accounting', 'sales', 'production')),
+  ext_user text,                                 -- username in the source app
+  ext_active boolean,                            -- account active in the source app
+  synced_at timestamptz,
+  notes text,
+  created_by text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS staff_ext ON staff (source, ext_user) WHERE ext_user IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS leaves (
+  id serial PRIMARY KEY,
+  staff_id int NOT NULL REFERENCES staff(id),
+  type text NOT NULL CHECK (type IN ('AL', 'SL', 'HL', 'ML', 'PL', 'UL', 'CL', 'RL')),   -- RL = replacement leave, CL = compassionate
+  from_date date NOT NULL,
+  to_date date NOT NULL,
+  days numeric(5,1) NOT NULL CHECK (days > 0),
+  reason text,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled')),
+  created_by text,
+  decided_by text, decided_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (to_date >= from_date)
+);
+CREATE INDEX IF NOT EXISTS leaves_staff ON leaves (staff_id, from_date);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  id serial PRIMARY KEY,
+  staff_id int NOT NULL REFERENCES staff(id),
+  adate date NOT NULL,
+  time_in time, time_out time,
+  status text NOT NULL CHECK (status IN ('present', 'late', 'absent', 'half', 'leave', 'off', 'ph')),
+  ot_normal numeric(5,2) NOT NULL DEFAULT 0 CHECK (ot_normal BETWEEN 0 AND 24),
+  ot_rest numeric(5,2) NOT NULL DEFAULT 0 CHECK (ot_rest BETWEEN 0 AND 24),
+  ot_ph numeric(5,2) NOT NULL DEFAULT 0 CHECK (ot_ph BETWEEN 0 AND 24),
+  note text,
+  updated_by text,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (staff_id, adate)
+);
+
+CREATE TABLE IF NOT EXISTS holidays (
+  hdate date PRIMARY KEY,
+  name text NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS payroll_runs (
+  id serial PRIMARY KEY,
+  month text UNIQUE NOT NULL CHECK (month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'locked')),
+  created_by text, created_at timestamptz NOT NULL DEFAULT now(),
+  locked_by text, locked_at timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS payslips (
+  id serial PRIMARY KEY,
+  run_id int NOT NULL REFERENCES payroll_runs(id),
+  staff_id int NOT NULL REFERENCES staff(id),
+  snap jsonb NOT NULL,                           -- staff details as printed (name, no, dept, position, IC, bank, EPF / SOCSO / tax no)
+  basic numeric(12,2) NOT NULL, allowance numeric(12,2) NOT NULL DEFAULT 0,
+  ot_pay numeric(12,2) NOT NULL DEFAULT 0, bonus numeric(12,2) NOT NULL DEFAULT 0, other_add numeric(12,2) NOT NULL DEFAULT 0,
+  unpaid_days numeric(5,1) NOT NULL DEFAULT 0, unpaid_ded numeric(12,2) NOT NULL DEFAULT 0, other_ded numeric(12,2) NOT NULL DEFAULT 0,
+  gross numeric(12,2) NOT NULL,
+  epf_ee numeric(12,2) NOT NULL, epf_er numeric(12,2) NOT NULL,
+  socso_ee numeric(12,2) NOT NULL, socso_er numeric(12,2) NOT NULL,
+  eis_ee numeric(12,2) NOT NULL, eis_er numeric(12,2) NOT NULL,
+  pcb numeric(12,2) NOT NULL,
+  net numeric(12,2) NOT NULL,
+  inputs jsonb NOT NULL DEFAULT '{}',            -- OT hours, proration days, manual items, labels
+  note text,
+  UNIQUE (run_id, staff_id)
+);
+
+CREATE TABLE IF NOT EXISTS audit (
+  id serial PRIMARY KEY,
+  at timestamptz NOT NULL DEFAULT now(),
+  who text, action text NOT NULL, detail text
+);
+
+-- ---------- locked payroll is read-only ----------
+CREATE OR REPLACE FUNCTION slip_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE st text;
+BEGIN
+  SELECT status INTO st FROM payroll_runs WHERE id = COALESCE(NEW.run_id, OLD.run_id);
+  IF st = 'locked' THEN RAISE EXCEPTION 'payroll_locked'; END IF;
+  IF TG_OP = 'UPDATE' AND NEW.run_id <> OLD.run_id THEN
+    SELECT status INTO st FROM payroll_runs WHERE id = OLD.run_id;
+    IF st = 'locked' THEN RAISE EXCEPTION 'payroll_locked'; END IF;
+  END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$;
+DROP TRIGGER IF EXISTS slip_guard ON payslips;
+CREATE TRIGGER slip_guard BEFORE INSERT OR UPDATE OR DELETE ON payslips FOR EACH ROW EXECUTE FUNCTION slip_guard();
+
+CREATE OR REPLACE FUNCTION run_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' AND OLD.status = 'locked' THEN RAISE EXCEPTION 'payroll_locked'; END IF;
+  RETURN COALESCE(NEW, OLD);
+END $$;
+DROP TRIGGER IF EXISTS run_guard ON payroll_runs;
+CREATE TRIGGER run_guard BEFORE DELETE ON payroll_runs FOR EACH ROW EXECUTE FUNCTION run_guard();
+
+-- ---------- starter settings ----------
+INSERT INTO settings (key, value, updated_by) VALUES
+  ('company', '{"name":"MOVE INDUSTRIAL TECHNOLOGY SDN BHD","reg":"","address":"","epfEmployerNo":"","socsoEmployerNo":"","taxEmployerNo":""}', 'system'),
+  ('work', '{"start":"09:00","end":"18:00","grace":10,"dayDivisor":26,"dayHours":8,"otNormal":1.5,"otRest":2,"otPh":3,"restDays":[0]}', 'system')
+ON CONFLICT (key) DO NOTHING;
+
+-- Public holidays are entered by HR in Settings (national + Negeri Sembilan state holidays each year).

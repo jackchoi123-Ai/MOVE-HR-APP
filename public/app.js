@@ -1,0 +1,473 @@
+{
+/* ---------- i18n (UI; payslip prints and Excel exports are English) ---------- */
+const I={
+en:{appName:'HR System',username:'Username',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password',disabledAcc:'This account is disabled',logout:'Sign out',myPw:'My password',oldPw:'Current password',newPw:'New password (min 6)',
+mustChangeT:'Please set your own password',mustChangeHint:'Your password was set by an administrator. Choose a new one to continue.',mustChange:'Please change your password first',
+save:'Save',total:'Total',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
+t_dash:'Dashboard',t_staff:'Staff',t_leave:'Leave',t_att:'Attendance',t_pay:'Payroll',t_users:'Users',t_admin:'Admin Panel',t_set:'Settings',t_audit:'Audit trail',
+lv_MA:'Master Admin',lv_HOD:'HR Head of Department',lv_EXEC:'HR Executive',
+k_active:'Active staff',k_onleave:'On leave today',k_pending:'Leave waiting for approval',k_payroll:'Latest payroll (net)',k_probation:'On probation',
+pend:'Leave waiting for approval',none:'Nothing waiting',upcoming:'Leave in the next 14 days',todo:'Records to complete',todoHint:'Staff without these cannot be paid correctly.',
+noSalary:'no basic salary',noIc:'no IC / passport',noBank:'no bank account',noEpf:'no EPF no.',probEnd:'Probation ending (confirm date within 30 days)',
+s_list:'Staff list',addStaff:'Add staff',sync:'Sync from other MOVE apps',syncing:'Syncing…',syncRes:'{app}: {a} new, {u} updated',syncErr:'{app}: not reachable',notLinked:'Not linked to the other MOVE apps yet (HR_LINK_KEY)',
+staffNo:'Staff no.',name:'Name',dept:'Department',pos:'Job title',join:'Join date',src:'Source',status:'Status',
+st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',
+srcOff:'Account disabled in {app}',syncNote:'Name, job title, phone and email come from the {app} app and are refreshed on every sync. Everything else is kept here.',
+secPersonal:'Personal',secJob:'Employment',secPay:'Salary, bank & statutory',secLeave:'Leave this year',
+ic:'IC / passport no.',dob:'Date of birth',gender:'Gender',g_M:'Male',g_F:'Female',nat:'Citizenship',nat_MY:'Malaysian',nat_PR:'Permanent resident',nat_FW:'Foreign worker',
+marital:'Tax status (PCB)',mar_single:'Single',mar_married_nw:'Married, spouse not working',mar_married_w:'Married, spouse working',children:'Children (for tax relief)',
+phone:'Phone',email:'Email',address:'Address',emergency:'Emergency contact',reportsTo:'Reports to',empType:'Employment type',ty_perm:'Permanent',ty_contract:'Contract',ty_part:'Part time',ty_intern:'Intern',
+confirm:'Confirmation date',endDate:'Last working day',basic:'Basic salary (RM)',allowance:'Fixed allowance (RM)',bank:'Bank',acc:'Bank account no.',epf:'EPF no.',socso:'SOCSO no.',tax:'Income tax no.',
+alOverride:'Annual leave days (blank = Employment Act minimum)',notes:'Notes',payLocked:'Only HR HOD or Master Admin can change salary and bank details.',noAuto:'Leave blank for the next HR number',
+type:'Type',from:'From',to:'To',days:'Days',reason:'Reason',by:'Recorded by',decided:'Decided by',approve:'Approve',reject:'Reject',cancelL:'Cancel leave',newLeave:'Record leave',
+lst_pending:'Pending',lst_approved:'Approved',lst_rejected:'Rejected',lst_cancelled:'Cancelled',directOk:'Approve now (you are an approver)',
+lt_AL:'Annual',lt_SL:'Sick',lt_HL:'Hospitalisation',lt_ML:'Maternity',lt_PL:'Paternity',lt_UL:'Unpaid',lt_CL:'Compassionate',lt_RL:'Replacement',
+s_records:'Leave records',s_bal:'Balances',entitled:'Entitled',taken:'Taken',left:'Left',year:'Year',halfDay:'Half day',workDays:'{n} working days (rest days and public holidays skipped)',
+balWarn:'Only {n} days of {t} left this year',eaNote:'Employment Act 1955 minimums by completed years of service (<2 / 2–5 / 5+): annual 8 / 12 / 16, sick 14 / 18 / 22, hospitalisation 60; maternity 98, paternity 7. Annual leave is prorated in the year a person joins.',
+s_day:'Daily sheet',s_month:'Month summary',s_import:'Import',date:'Date',in:'In',out:'Out',otN:'OT normal',otR:'OT rest day',otP:'OT public hol.',note:'Note',saveDay:'Save sheet',
+at_present:'Present',at_late:'Late',at_absent:'Absent',at_half:'Half day',at_leave:'On leave',at_off:'Rest day',at_ph:'Public holiday',
+holiday:'Public holiday: {n}',restDay:'Rest day',lockedMonth:'Payroll for this month is locked — attendance is read-only',autoNote:'Status fills itself from approved leave, rest days, public holidays and the clock-in time (late after {t} + {g} min). Change it if needed.',
+impHint:'Copy from the fingerprint / face device export or Excel and paste below. Columns: Staff no. · Date (YYYY-MM-DD or DD/MM/YYYY) · In (HH:MM) · Out (HH:MM) · optional OT hours. Existing rows for the same person and day are replaced.',
+preview:'Preview',importN:'Import {n} rows',badRows:'{n} rows skipped (unknown staff no. or date)',
+month:'Month',calc:'Calculate payroll',recalc:'Recalculate',lock:'Lock & approve',unlock:'Unlock',st_draft:'Draft',st_locked:'Locked',noRun:'No payroll for this month yet.',
+calcHint:'Calculate takes everyone employed in the month with a basic salary, prorates joiners and leavers, adds overtime from attendance and deducts approved unpaid leave. Recalculate after changing attendance, leave or salaries; manual items on each payslip are kept.',
+gross:'Gross',net:'Net pay',epfEe:'EPF (EE)',epfEr:'EPF (ER)',socsoEe:'SOCSO (EE)',socsoEr:'SOCSO (ER)',eisEe:'EIS (EE)',eisEr:'EIS (ER)',pcb:'PCB',
+slip:'Payslip',slips:'Payslips',editSlip:'Adjust payslip',bonus:'Bonus / commission',otherAdd:'Other addition',otherDed:'Other deduction',label:'Label',unpaidDays:'Unpaid leave days (blank = from leave records)',
+otPay:'Overtime',unpaid:'Unpaid leave',earn:'Earnings',ded:'Deductions',erc:'Employer contributions',prorated:'Prorated {d} of {m} days',
+agencies:'Payable to agencies',toStaff:'Payable to staff (bank)',costTot:'Total employer cost',bankList:'Bank list',printAll:'Print all payslips',
+missing:'Skipped (no basic salary): {n}',lockAsk:'Lock this payroll? Payslips become read-only.',unlockReason:'Reason for unlocking',
+statNote:'EPF, SOCSO, EIS and PCB follow the official tables and LHDN computerised method. Check the first real month against the KWSP / PERKESO tables and the LHDN e-PCB calculator before paying.',
+newUser:'New HR user',editUser:'Edit user',level:'Level',setPw:'Password (min 6)',pwHintNew:'The person will be asked to change it after their first sign-in.',resetPw:'Set password',active:'Active',inactive:'Disabled',
+adminHint:'Create HR HOD and HR Executive accounts. HOD approves leave, locks payroll and controls salaries; Executive keeps records and prepares payroll. Staff themselves do not log in.',
+subHint:'HR Executives you create keep records and prepare payroll; you approve leave and lock payroll.',
+co:'Company',coName:'Company name',reg:'Company reg. no.',epfEmp:'EPF employer no.',socsoEmp:'SOCSO employer code',taxEmp:'LHDN employer no. (E)',
+workT:'Working time & overtime',wStart:'Work starts',wEnd:'Work ends',grace:'Late after (minutes)',divisor:'Days per month for daily rate',dayHours:'Normal hours per day',otRates:'OT rates: normal day · rest day · public holiday',restDays:'Rest days',
+dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],hol:'Public holidays',addHol:'Add',holHint:'Add national and Negeri Sembilan state holidays for the year. They mark attendance as public holiday and are skipped when counting leave days.',
+who:'User',when:'Time',action:'Action',detail:'Detail',
+t_saved:'Saved',t_denied:'You do not have permission for this',t_missing:'Please fill in the required fields',t_server:'Server error, please try again',t_baddate:'Enter a valid date',t_badnum:'Enter a valid number',t_badtime:'Time must be HH:MM',
+t_stale:'This record has changed, please refresh',t_retry:'Please try again',t_enddate:'Enter the last working day for a resigned staff member',t_nofmt:'Staff no.: capital letters, numbers and -',t_noexists:'This staff no. already exists',
+t_dates:'End date is before start date',t_days:'Days must be 0.5 steps and not more than the dates allow',t_overlap:'This person already has leave on these dates',payroll_locked:'Payroll for that month is locked',t_laterlocked:'Unlock the later months first',
+t_uformat:'Username: 3–40 letters, numbers, . _ @ -',t_uexists:'Username already taken',t_pwshort:'Password must be at least 6 characters',t_oldpw:'Current password is wrong',t_samepw:'Choose a password different from the current one',
+t_reportsto:'Choose an HR HOD',t_hasteam:'This HOD still has active HR Executives — move or disable them first',session:'Session expired, please sign in again'},
+zh:{appName:'人事管理系统',username:'用户名',password:'密码',signIn:'登录',badLogin:'用户名或密码错误',disabledAcc:'这个账号已停用',logout:'退出',myPw:'我的密码',oldPw:'当前密码',newPw:'新密码（至少 6 位）',
+mustChangeT:'请设置你自己的密码',mustChangeHint:'你的密码是管理员设定的，请先换一个新密码再继续。',mustChange:'请先修改密码',
+save:'保存',total:'合计',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
+t_dash:'总览',t_staff:'员工档案',t_leave:'请假',t_att:'考勤',t_pay:'薪资',t_users:'用户',t_admin:'管理后台',t_set:'设置',t_audit:'审计记录',
+lv_MA:'Master Admin',lv_HOD:'HR 部门主管',lv_EXEC:'HR 专员',
+k_active:'在职员工',k_onleave:'今日请假',k_pending:'待批请假',k_payroll:'最近一期薪资（实发）',k_probation:'试用期',
+pend:'待批请假',none:'暂无待批',upcoming:'未来 14 天请假',todo:'待补资料',todoHint:'缺少这些资料就无法正确发薪。',
+noSalary:'未设底薪',noIc:'没有身份证/护照',noBank:'没有银行户口',noEpf:'没有 EPF 号码',probEnd:'试用期即将结束（30 天内转正）',
+s_list:'员工名单',addStaff:'新增员工',sync:'从其他 MOVE 系统同步',syncing:'同步中…',syncRes:'{app}：新增 {a}，更新 {u}',syncErr:'{app}：连不上',notLinked:'还没有连接其他 MOVE 系统（HR_LINK_KEY）',
+staffNo:'员工编号',name:'姓名',dept:'部门',pos:'职位',join:'入职日期',src:'来源',status:'状态',
+st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',
+srcOff:'{app} 里的账号已停用',syncNote:'姓名、职位、电话和电邮来自{app}，每次同步会更新。其他资料保存在 HR 系统。',
+secPersonal:'个人资料',secJob:'雇佣资料',secPay:'薪资、银行与法定缴款',secLeave:'今年假期',
+ic:'身份证 / 护照号码',dob:'出生日期',gender:'性别',g_M:'男',g_F:'女',nat:'国籍',nat_MY:'马来西亚公民',nat_PR:'永久居民',nat_FW:'外籍劳工',
+marital:'报税身份（PCB）',mar_single:'单身',mar_married_nw:'已婚，配偶没工作',mar_married_w:'已婚，配偶有工作',children:'孩子人数（税务扣除）',
+phone:'电话',email:'电邮',address:'地址',emergency:'紧急联络人',reportsTo:'汇报对象',empType:'雇佣类型',ty_perm:'长期',ty_contract:'合约',ty_part:'兼职',ty_intern:'实习',
+confirm:'转正日期',endDate:'最后工作日',basic:'底薪 (RM)',allowance:'固定津贴 (RM)',bank:'银行',acc:'银行户口号码',epf:'EPF 号码',socso:'SOCSO 号码',tax:'所得税号码',
+alOverride:'年假天数（留空 = 劳工法令最低标准）',notes:'备注',payLocked:'只有 HR 主管或 Master Admin 可以修改薪资和银行资料。',noAuto:'留空则自动编 HR 编号',
+type:'类型',from:'开始',to:'结束',days:'天数',reason:'原因',by:'登记人',decided:'审批人',approve:'批准',reject:'拒绝',cancelL:'取消请假',newLeave:'登记请假',
+lst_pending:'待批',lst_approved:'已批准',lst_rejected:'已拒绝',lst_cancelled:'已取消',directOk:'直接批准（你有审批权）',
+lt_AL:'年假',lt_SL:'病假',lt_HL:'住院假',lt_ML:'产假',lt_PL:'陪产假',lt_UL:'无薪假',lt_CL:'丧假',lt_RL:'补假',
+s_records:'请假记录',s_bal:'假期余额',entitled:'应有',taken:'已用',left:'剩余',year:'年份',halfDay:'半天',workDays:'{n} 个工作日（已扣除休息日和公共假期）',
+balWarn:'今年 {t} 只剩 {n} 天',eaNote:'劳工法令 1955 最低标准，按服务满几年（<2 / 2–5 / 5 年以上）：年假 8 / 12 / 16 天，病假 14 / 18 / 22 天，住院假 60 天；产假 98 天，陪产假 7 天。入职当年的年假按月份比例计算。',
+s_day:'每日考勤',s_month:'月度汇总',s_import:'导入',date:'日期',in:'上班',out:'下班',otN:'平日加班',otR:'休息日加班',otP:'公假加班',note:'备注',saveDay:'保存考勤',
+at_present:'出勤',at_late:'迟到',at_absent:'缺勤',at_half:'半天',at_leave:'请假',at_off:'休息日',at_ph:'公共假期',
+holiday:'公共假期：{n}',restDay:'休息日',lockedMonth:'这个月的薪资已锁定，考勤只能查看',autoNote:'状态会按已批准的请假、休息日、公共假期和上班时间自动带出（{t} 加 {g} 分钟后算迟到），需要时可以手动改。',
+impHint:'从打卡机导出的文件或 Excel 复制后贴在下面。栏位：员工编号 · 日期（YYYY-MM-DD 或 DD/MM/YYYY）· 上班（HH:MM）· 下班（HH:MM）· 加班时数（可不填）。同一人同一天的旧记录会被取代。',
+preview:'预览',importN:'导入 {n} 行',badRows:'跳过 {n} 行（员工编号或日期不对）',
+month:'月份',calc:'计算薪资',recalc:'重新计算',lock:'锁定并批准',unlock:'解锁',st_draft:'草稿',st_locked:'已锁定',noRun:'这个月还没有计算薪资。',
+calcHint:'计算会包括当月在职、已设底薪的所有员工：入职或离职当月按天数比例计算，加上考勤里的加班费，扣除已批准的无薪假。修改考勤、请假或底薪后请重新计算；工资单上手动调整的项目会保留。',
+gross:'总薪',net:'实发',epfEe:'EPF（员工）',epfEr:'EPF（雇主）',socsoEe:'SOCSO（员工）',socsoEr:'SOCSO（雇主）',eisEe:'EIS（员工）',eisEr:'EIS（雇主）',pcb:'PCB 税',
+slip:'工资单',slips:'工资单',editSlip:'调整工资单',bonus:'花红 / 佣金',otherAdd:'其他加项',otherDed:'其他扣项',label:'名称',unpaidDays:'无薪假天数（留空 = 按请假记录）',
+otPay:'加班费',unpaid:'无薪假扣除',earn:'收入',ded:'扣除',erc:'雇主缴纳',prorated:'按 {d}/{m} 天计算',
+agencies:'应付政府机构',toStaff:'应付员工（银行转账）',costTot:'雇主总成本',bankList:'银行转账名单',printAll:'打印全部工资单',
+missing:'已跳过（未设底薪）：{n}',lockAsk:'确定锁定这期薪资？锁定后工资单不能再修改。',unlockReason:'解锁原因',
+statNote:'EPF、SOCSO、EIS 和 PCB 按官方表格和 LHDN 电脑计算法计算。第一次正式发薪前，请用 KWSP / PERKESO 表格和 LHDN e-PCB 计算器核对一次。',
+newUser:'新增 HR 用户',editUser:'修改用户',level:'等级',setPw:'密码（至少 6 位）',pwHintNew:'对方第一次登录后会被要求自行修改密码。',resetPw:'设置密码',active:'启用',inactive:'已停用',
+adminHint:'开设 HR 主管和 HR 专员账号。主管负责批准请假、锁定薪资和管理薪资资料；专员负责登记资料和起草薪资。员工本人不登录。',
+subHint:'你开设的 HR 专员负责登记资料和起草薪资；请假审批和锁定薪资由你负责。',
+co:'公司',coName:'公司名称',reg:'公司注册号',epfEmp:'EPF 雇主号码',socsoEmp:'SOCSO 雇主编号',taxEmp:'LHDN 雇主号码 (E)',
+workT:'工作时间与加班',wStart:'上班时间',wEnd:'下班时间',grace:'几分钟后算迟到',divisor:'日薪计算天数（每月）',dayHours:'每天正常工时',otRates:'加班倍数：平日 · 休息日 · 公共假期',restDays:'休息日',
+dow:['日','一','二','三','四','五','六'],hol:'公共假期',addHol:'加入',holHint:'每年加入全国和森美兰州的公共假期。考勤会自动标为公共假期，计算请假天数时也会跳过。',
+who:'用户',when:'时间',action:'操作',detail:'详情',
+t_saved:'已保存',t_denied:'你没有这个权限',t_missing:'请填写必填项目',t_server:'服务器出错，请再试',t_baddate:'请输入正确日期',t_badnum:'请输入正确数字',t_badtime:'时间格式为 HH:MM',
+t_stale:'这笔资料已有变动，请刷新',t_retry:'请再试一次',t_enddate:'离职员工请填写最后工作日',t_nofmt:'员工编号：大写字母、数字和 -',t_noexists:'这个员工编号已存在',
+t_dates:'结束日期早于开始日期',t_days:'天数以 0.5 为单位，且不能超过日期范围',t_overlap:'这个人在这些日期已有请假',payroll_locked:'这个月的薪资已锁定',t_laterlocked:'请先解锁之后的月份',
+t_uformat:'用户名：3–40 个字母、数字或 . _ @ -',t_uexists:'用户名已被使用',t_pwshort:'密码至少 6 位',t_oldpw:'当前密码不正确',t_samepw:'新密码不能和现在的一样',
+t_reportsto:'请选择一位 HR 主管',t_hasteam:'这位主管还有在用的 HR 专员，请先转移或停用',session:'登录已过期，请重新登录'}};
+let lang='en';try{lang=localStorage.getItem('mhr-lang')||'en'}catch(x){}
+const T=(k,v)=>{let s=(I[lang][k]??I.en[k]??k);if(v)for(const x in v)s=s.replaceAll('{'+x+'}',v[x]);return s};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const fmt=x=>Number(x||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=x=>String(x).padStart(2,'0');
+const today=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
+const addD=(s,d)=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)};
+const dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
+const dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const DEPTS=['SALES','PRODUCTION','ACCOUNT','ADMINISTRATION','HR','LOGISTIC','MANAGEMENT','BUSINESS DEVELOPMENT','R&D'];
+const LT=['AL','SL','HL','ML','PL','UL','CL','RL'];
+const ATT=['present','late','absent','half','leave','off','ph'];
+let me=null,D=null,tab='dash',sub={},MD=null;
+const st={q:'',dept:'',status:'act',lyear:today().slice(0,4),lstatus:'',ltype:'',aday:today(),amonth:today().slice(0,7),pmonth:today().slice(0,7)};
+const can=p=>!!me&&me.perms.includes(p);
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._);t._=setTimeout(()=>t.className='toast',err?4500:2400)}
+const staffOf=id=>D.staff.find(s=>s.id===id)||{name:'?',no:''};
+const byNo=no=>D.staff.find(s=>s.no===no);
+const uname=u=>D.names[u]||u||'';
+const pill=(c,t)=>`<span class="pill ${c}">${esc(t)}</span>`;
+const empty=()=>`<p class="empty">${T('noRows')}</p>`;
+const opts=(list,cur,lab)=>list.map(v=>`<option value="${esc(v)}" ${String(v)===String(cur??'')?'selected':''}>${esc(lab?lab(v):v)}</option>`).join('');
+const fld=(id,lab,val,type='text',extra='')=>`<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(val??'')}" ${extra}></div>`;
+const sel=(id,lab,list,cur,labf,extra='')=>`<div><label for="${id}">${lab}</label><select id="${id}" ${extra}>${opts(list,cur,labf)}</select></div>`;
+const v=id=>$(id)?.value?.trim()??'';
+const isHol=d=>D.holidays.find(h=>h.date===d);
+const isRest=d=>(D.work.restDays||[0]).includes(dow(d));
+
+/* ---------- api ---------- */
+async function load(){const r=await fetch('/api/state',{cache:'no-store'});if(r.status===401){me=null;D=null;return enter()}D=await r.json();me=D.me;enter()}
+async function api(op,body){const r=await fetch('/api/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op,...body})});
+  const j=await r.json().catch(()=>({error:'t_server'}));if(r.status===401){toast(T('session'),1);me=null;enter();return null}
+  if(j.error){toast(T(j.error),1);return null}return j}
+async function loadMonth(m){const r=await fetch('/api/month?m='+m,{cache:'no-store'});MD=r.ok?await r.json():null;return MD}
+
+/* ---------- modal ---------- */
+const M=$('modal');
+function modal(h,wide){M.innerHTML=`<div class="box ${wide?'wide':''}">${h}</div>`;M.classList.add('on');M.querySelector('input,select,textarea')?.focus()}
+function shut(){if(me?.mustChange)return;M.classList.remove('on');M.innerHTML=''}
+M.addEventListener('click',e=>{if(e.target===M)shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on'))shut()});
+function pwForm(force){modal(`<h2>${T(force?'mustChangeT':'myPw')}</h2>${force?`<p class="hint">${T('mustChangeHint')}</p>`:''}
+  <div class="grid" style="margin-top:12px">${fld('po',T('oldPw'),'','password','autocomplete="current-password"')}${fld('pn',T('newPw'),'','password','autocomplete="new-password"')}</div>
+  <div class="foot">${force?'':`<button class="ghost" data-x>${T('cancel')}</button>`}<button id="pwSave">${T('save')}</button></div>`);
+  $('pwSave').onclick=async()=>{if(await api('myPassword',{old:$('po').value,pw:$('pn').value})){me.mustChange=false;M.classList.remove('on');toast(T('t_saved'));load()}}}
+
+/* ---------- shell ---------- */
+function enter(){
+  $('login').hidden=!!me;$('app').hidden=!me;
+  $('lt').textContent=T('appName');$('llu').textContent=T('username');$('llp').textContent=T('password');$('lbtn').textContent=T('signIn');$('llang').textContent=lang==='en'?'中文':'EN';
+  if(!me)return;
+  $('appName').textContent=T('appName');$('langBtn').textContent=lang==='en'?'中文':'EN';$('pwBtn').textContent=T('myPw');$('logout').textContent=T('logout');
+  $('who').innerHTML=`${esc(me.name)}<em>${esc(me.position||T('lv_'+me.role))}${me.position?' · '+esc(T('lv_'+me.role)):''}</em>`;
+  render();
+  if(me.mustChange&&!M.classList.contains('on'))pwForm(true);
+}
+const TABS=()=>[['dash'],['staff','staff'],['leave','leave'],['att','att'],['pay','pay'],['users','users'],['set','settings'],['audit','audit']].filter(t=>!t[1]||can(t[1])).map(t=>t[0]);
+const SUBS={leave:['records','bal'],att:['day','month','import']};
+function render(){
+  if(!TABS().includes(tab))tab='dash';
+  const pend=D.leaves.filter(l=>l.status==='pending').length;
+  $('nav').innerHTML=TABS().map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='users'&&me.role==='MA'?T('t_admin'):T('t_'+t)}${(t==='dash'||t==='leave')&&pend&&can('leave_ok')?`<span class="badge">${pend}</span>`:''}</button>`).join('');
+  const subs=SUBS[tab];let s=subs?(sub[tab]=subs.includes(sub[tab])?sub[tab]:subs[0]):null;
+  $('main').innerHTML=(subs?`<div class="subtabs">${subs.map(x=>`<button data-sub="${x}" class="${x===s?'on':''}">${T('s_'+x)}</button>`).join('')}</div>`:'')+'<div id="view"></div>';
+  ({dash:vDash,staff:vStaff,leave:s==='bal'?vBal:vLeave,att:s==='month'?vAttMonth:s==='import'?vImport:vAttDay,pay:vPay,users:vUsers,set:vSet,audit:vAudit}[tab])();
+}
+const view=h=>{$('view').innerHTML=h};
+
+/* ---------- leave entitlement ---------- */
+function yearsAt(join,d){if(!join)return 0;let y=+d.slice(0,4)-+join.slice(0,4);if(d.slice(5)<join.slice(5))y--;return Math.max(0,y)}
+function entitled(s,type,year){
+  const ref=year+'-01-01',y=yearsAt(s.join,ref>s.join?ref:s.join);
+  const half=x=>Math.floor(x*2)/2;
+  if(type==='AL'){let base=s.al!=null?s.al:(y<2?8:y<5?12:16);
+    if(s.join&&s.join.slice(0,4)===String(year)){const mths=12-+s.join.slice(5,7)+1;base=half(base*mths/12)}
+    if(s.join&&s.join.slice(0,4)>String(year))return 0;return base}
+  return {SL:y<2?14:y<5?18:22,HL:60,ML:98,PL:7}[type]??null}
+const takenOf=(sid,type,year)=>D.leaves.filter(l=>l.sid===sid&&l.type===type&&l.status==='approved'&&l.from.slice(0,4)===String(year)).reduce((a,l)=>a+l.days,0);
+function workDays(f,t){let n=0;for(let d=f;d<=t;d=addD(d,1))if(!isRest(d)&&!isHol(d))n++;return n}
+const onLeave=(sid,d)=>D.leaves.find(l=>l.sid===sid&&l.status==='approved'&&l.from<=d&&l.to>=d);
+const activeOn=(s,d)=>(!s.join||s.join<=d)&&(!s.end||s.end>=d)&&(s.status!=='resigned'||(s.end&&s.end>=d));
+
+/* ---------- dashboard ---------- */
+const lst=l=>pill(l.status==='approved'?'posted':l.status==='pending'?'draft':l.status==='rejected'?'overdue':'void',T('lst_'+l.status));
+function leaveRows(list,acts){return `<table class="stack"><thead><tr><th>${T('name')}</th><th>${T('type')}</th><th>${T('from')}</th><th>${T('to')}</th><th class="n">${T('days')}</th><th>${T('reason')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>${list.map(l=>{const s=staffOf(l.sid);
+  return `<tr><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td><td>${T('lt_'+l.type)}</td><td>${l.from}</td><td>${l.to}</td><td class="n">${l.days}</td><td>${esc(l.reason)}</td><td>${lst(l)}<div class="hint">${esc(uname(l.decidedBy||l.by))}</div></td>
+  <td><div class="acts">${acts&&l.status==='pending'&&can('leave_ok')?`<button class="sm" data-lok="${l.id}">${T('approve')}</button><button class="sm ghost" data-lno="${l.id}">${T('reject')}</button>`:''}
+  ${acts&&(l.status==='approved'?can('leave_ok'):l.status==='pending'&&(l.by===me.u||can('leave_ok')))?`<button class="sm ghost" data-lcx="${l.id}">${T('cancelL')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table>`}
+function vDash(){
+  const t=today(),act=D.staff.filter(s=>s.status!=='resigned');
+  const ol=D.leaves.filter(l=>l.status==='approved'&&l.from<=t&&l.to>=t),pend=D.leaves.filter(l=>l.status==='pending');
+  const up=D.leaves.filter(l=>l.status==='approved'&&l.from>t&&l.from<=addD(t,14)).sort((a,b)=>a.from.localeCompare(b.from));
+  const run=D.runs[0];
+  const todo=act.map(s=>({s,m:[!(s.basic>0)&&T('noSalary'),!s.ic&&T('noIc'),!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
+  const prob=act.filter(s=>s.status==='probation'&&s.confirm&&s.confirm<=addD(t,30));
+  view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b></div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
+  <div class="kpi"><span>${T('k_pending')}</span><b>${pend.length}</b></div><div class="kpi"><span>${T('k_payroll')}</span><b>${run?`RM ${fmt(run.net)}`:'—'}</b>${run?`<span>${run.month} · ${T('st_'+run.status)}</span>`:''}</div></div>
+  <div class="card"><h2>${T('pend')}</h2>${pend.length?leaveRows(pend,1):`<p class="empty">${T('none')}</p>`}</div>
+  <div class="card"><h2>${T('k_onleave')}</h2>${ol.length?leaveRows(ol):empty()}</div>
+  <div class="card"><h2>${T('upcoming')}</h2>${up.length?leaveRows(up):empty()}</div>
+  ${prob.length?`<div class="card"><h2>${T('probEnd')}</h2><table class="stack"><thead><tr><th>${T('name')}</th><th>${T('dept')}</th><th>${T('join')}</th><th>${T('confirm')}</th></tr></thead><tbody>${prob.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td><b>${esc(s.name)}</b></td><td>${esc(s.dept)}</td><td>${s.join||''}</td><td>${s.confirm}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${can('staff')&&todo.length?`<div class="card"><h2>${T('todo')}</h2><p class="hint" style="margin-top:-6px;margin-bottom:10px">${T('todoHint')}</p><table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('status')}</th></tr></thead><tbody>${todo.map(x=>`<tr data-staff="${x.s.id}" style="cursor:pointer"><td class="code">${esc(x.s.no)}</td><td>${esc(x.s.name)}</td><td>${esc(x.s.dept)}</td><td class="flag">${x.m.join(' · ')}</td></tr>`).join('')}</tbody></table></div>`:''}`)}
+
+/* ---------- staff ---------- */
+const srcLab=s=>T('src_'+s);
+function vStaff(){
+  const q=st.q.toLowerCase();
+  const list=D.staff.filter(s=>(!st.dept||s.dept===st.dept)&&(st.status==='all'||(st.status==='act'?s.status!=='resigned':s.status===st.status))&&(!q||(s.name+' '+s.no+' '+(s.pos||'')).toLowerCase().includes(q)));
+  view(`<div class="phead"><h2>${T('s_list')} · ${list.length}</h2><div class="acts">${can('sync')?`<button class="ghost" id="syncBtn" ${D.linked?'':'disabled'} title="${D.linked?'':esc(T('notLinked'))}">↻ ${T('sync')}</button>`:''}<button class="ghost" id="stXl">${T('excel')}</button><button id="stAdd">${T('addStaff')}</button></div></div>
+  ${D.linked?'':`<p class="note">${T('notLinked')}</p>`}
+  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div>
+  <div><select id="stdept"><option value="">${T('all')} · ${T('dept')}</option>${opts(DEPTS,st.dept)}</select></div>
+  <div><select id="ststat">${opts(['act','probation','active','resigned','all'],st.status,x=>x==='act'?T('st_active')+' + '+T('st_probation'):x==='all'?T('all'):T('st_'+x))}</select></div></div>
+  ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('src')}</th><th>${T('status')}</th></tr></thead><tbody>
+  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
+  <td>${s.src==='manual'?T('src_manual'):`↻ ${srcLab(s.src)}`}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
+  <td>${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}</td></tr>`).join('')}</tbody></table>`:empty()}`);
+  $('stAdd').onclick=()=>staffForm();
+  $('stXl').onclick=()=>xlsx([['Staff no','Name','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax','Source'],
+    ...list.map(s=>[s.no,s.name,s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax,s.src])],'MOVE staff '+today());
+  if($('syncBtn'))$('syncBtn').onclick=async e=>{e.target.disabled=true;e.target.textContent=T('syncing');const r=await api('staffSync',{});
+    if(r){toast(r.result.map(x=>x.error?T('syncErr',{app:srcLab(x.app)}):T('syncRes',{app:srcLab(x.app),a:x.add,u:x.upd})).join(' · '),r.result.some(x=>x.error));await load()}else render()};
+}
+function staffForm(id){
+  const s=id?D.staff.find(x=>x.id===id):{status:'probation',type:'perm',nat:'MY',marital:'single',children:0,dept:'ADMINISTRATION'};
+  const pe=can('pay_edit'),ro=!can('staff'),y=today().slice(0,4);
+  const people=D.staff.filter(x=>x.status!=='resigned'&&x.id!==id).map(x=>x.no);
+  const bal=id?['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return `<tr><td>${T('lt_'+k)}</td><td class="n">${e}</td><td class="n">${u}</td><td class="n ${e-u<0?'neg':''}">${e-u}</td></tr>`}).join('')+`<tr><td>${T('lt_UL')}</td><td class="n">—</td><td class="n">${takenOf(s.id,'UL',y)}</td><td class="n">—</td></tr>`:'';
+  modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
+  ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
+  <div class="sec">${T('secPersonal')}</div><div class="grid">
+  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
+  ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
+  ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>
+  <div class="sec">${T('secJob')}</div><div class="grid">
+  ${sel('fdept',T('dept')+' *',DEPTS,s.dept)}${fld('fpos',T('pos'),s.pos)}${sel('fto',T('reportsTo'),['',...people],s.to,x=>x?x+' · '+(byNo(x)?.name||''):'—')}
+  ${sel('ftype',T('empType'),['perm','contract','part','intern'],s.type,x=>T('ty_'+x))}${sel('fstat',T('status'),['probation','active','resigned'],s.status,x=>T('st_'+x))}
+  ${fld('fjoin',T('join'),s.join,'date')}${fld('fconf',T('confirm'),s.confirm,'date')}${fld('fend',T('endDate'),s.end,'date')}${fld('fal',T('alOverride'),s.al,'number','min="0" max="60"')}</div>
+  <div class="sec">${T('secPay')}</div>${pe?'':`<p class="hint">${T('payLocked')}</p>`}<div class="grid">
+  ${fld('fbasic',T('basic'),s.basic??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}${fld('fallow',T('allowance'),s.allowance??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}
+  ${fld('fbank',T('bank'),s.bank,'text',pe?'':'disabled')}${fld('facc',T('acc'),s.acc,'text',pe?'':'disabled')}
+  ${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
+  <div style="margin-top:14px"><label for="fnotes">${T('notes')}</label><textarea id="fnotes">${esc(s.notes||'')}</textarea></div>
+  ${id?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
+  <div class="foot"><button class="ghost" data-x>${T('close')}</button>${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
+  if(ro)return;
+  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),name:v('fname'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
+    phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
+    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),basic:v('fbasic'),allowance:v('fallow'),bank:v('fbank'),acc:v('facc'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
+    if(r){M.classList.remove('on');toast(T('t_saved'));load()}};
+}
+
+/* ---------- leave ---------- */
+function vLeave(){
+  const list=D.leaves.filter(l=>(l.from.slice(0,4)===st.lyear||l.to.slice(0,4)===st.lyear||l.status==='pending')&&(!st.lstatus||l.status===st.lstatus)&&(!st.ltype||l.type===st.ltype));
+  const years=[...new Set([today().slice(0,4),...D.leaves.map(l=>l.from.slice(0,4))])].sort().reverse();
+  view(`<div class="phead"><h2>${T('s_records')}</h2><button id="lvAdd">${T('newLeave')}</button></div>
+  <div class="row" style="margin-bottom:12px"><div><select id="lyear">${opts(years,st.lyear)}</select></div><div><select id="lstat"><option value="">${T('all')} · ${T('status')}</option>${opts(['pending','approved','rejected','cancelled'],st.lstatus,x=>T('lst_'+x))}</select></div>
+  <div><select id="ltype"><option value="">${T('all')} · ${T('type')}</option>${opts(LT,st.ltype,x=>T('lt_'+x))}</select></div></div>
+  ${list.length?leaveRows(list,1):empty()}`);
+  $('lvAdd').onclick=()=>leaveForm();
+}
+function vBal(){
+  const y=st.lyear,list=D.staff.filter(s=>activeOn(s,y+'-12-31')||activeOn(s,y+'-01-01'));
+  const years=[...new Set([today().slice(0,4),...D.leaves.map(l=>l.from.slice(0,4))])].sort().reverse();
+  view(`<div class="phead"><h2>${T('s_bal')} ${y}</h2><div class="acts"><select id="lyear" style="width:auto">${opts(years,y)}</select><button class="ghost" id="balXl">${T('excel')}</button></div></div>
+  <div class="scroll"><table><thead><tr><th>${T('name')}</th>${['AL','SL','HL'].map(k=>`<th class="n">${T('lt_'+k)} ${T('left')}</th>`).join('')}<th class="n">${T('lt_UL')}</th><th class="n">${T('lt_ML')}/${T('lt_PL')}</th></tr></thead><tbody>
+  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td>${['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return `<td class="n ${e-u<0?'neg':''}">${e-u} / ${e}</td>`}).join('')}
+  <td class="n">${takenOf(s.id,'UL',y)}</td><td class="n">${takenOf(s.id,'ML',y)+takenOf(s.id,'PL',y)}</td></tr>`).join('')}</tbody></table></div><p class="note">${T('eaNote')}</p>`);
+  $('balXl').onclick=()=>xlsx([['Staff no','Name','Annual entitled','Annual taken','Sick entitled','Sick taken','Hospitalisation taken','Unpaid taken'],...list.map(s=>[s.no,s.name,entitled(s,'AL',y),takenOf(s.id,'AL',y),entitled(s,'SL',y),takenOf(s.id,'SL',y),takenOf(s.id,'HL',y),takenOf(s.id,'UL',y)])],'MOVE leave balances '+y);
+}
+function leaveForm(){
+  const people=D.staff.filter(s=>s.status!=='resigned');
+  modal(`<h2>${T('newLeave')}</h2><div class="grid" style="margin-top:12px">
+  <div style="grid-column:1/-1"><label for="lsid">${T('name')} *</label><select id="lsid">${people.map(s=>`<option value="${s.id}">${esc(s.no)} · ${esc(s.name)}</option>`).join('')}</select></div>
+  ${sel('ltp',T('type'),LT,'AL',x=>T('lt_'+x))}${fld('lfrom',T('from'),today(),'date')}${fld('lto',T('to'),today(),'date')}${fld('ldays',T('days'),1,'number','min="0.5" step="0.5"')}
+  <div style="align-self:end"><label><input type="checkbox" id="lhalf"> ${T('halfDay')}</label></div></div>
+  <p class="hint" id="linfo"></p>
+  <div style="margin-top:12px"><label for="lreason">${T('reason')}</label><input id="lreason"></div>
+  ${can('leave_ok')?`<p style="margin-top:12px"><label><input type="checkbox" id="ldirect" checked> ${T('directOk')}</label></p>`:''}
+  <div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="lsave">${T('save')}</button></div>`);
+  const upd=()=>{const f=v('lfrom');if($('lhalf').checked){$('lto').value=f;$('ldays').value=0.5}const t=v('lto');if(!f||!t||t<f){$('linfo').textContent='';return}
+    const wd=workDays(f,t);if(!$('lhalf').checked&&!$('ldays').dataset.touched)$('ldays').value=Math.max(wd,1);
+    const s=staffOf(+v('lsid')),k=v('ltp'),y=f.slice(0,4),e=entitled(s,k,y);let msg=T('workDays',{n:wd});
+    if(e!=null){const left=e-takenOf(s.id,k,y);msg+=' · '+T('left')+': '+left;if(Number($('ldays').value)>left)msg+=' — '+T('balWarn',{n:left,t:T('lt_'+k)})}
+    $('linfo').textContent=msg};
+  ['lsid','ltp','lfrom','lto','lhalf'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='lfrom'&&v('lto')<v('lfrom'))$('lto').value=v('lfrom');if(i!=='lsid'&&i!=='ltp')delete $('ldays').dataset.touched;upd()}));$('ldays').addEventListener('input',()=>{$('ldays').dataset.touched=1;upd()});upd();
+  $('lsave').onclick=async()=>{const r=await api('leaveSave',{sid:+v('lsid'),type:v('ltp'),from:v('lfrom'),to:v('lto'),days:Number(v('ldays')),reason:v('lreason'),direct:$('ldirect')?$('ldirect').checked:false});
+    if(r){M.classList.remove('on');toast(T('t_saved'));load()}};
+}
+
+/* ---------- attendance ---------- */
+function autoStatus(s,d,row){
+  if(row)return row.status;
+  if(onLeave(s.id,d))return 'leave';if(isHol(d))return 'ph';if(isRest(d))return 'off';return 'present'}
+function lateOf(tin){const w=D.work;if(!tin)return false;const [h,m]=(w.start||'09:00').split(':').map(Number);const [a,b]=tin.split(':').map(Number);return a*60+b>h*60+m+(Number(w.grace)||0)}
+async function vAttDay(){
+  const d=st.aday,m=d.slice(0,7);view(`<p class="empty">${T('loading')}</p>`);
+  if(!MD||MD.month!==m)await loadMonth(m);if(tab!=='att')return;
+  const locked=MD.run?.status==='locked'||!can('att');
+  const people=D.staff.filter(s=>activeOn(s,d));
+  const rows=Object.fromEntries(MD.att.filter(a=>a.date===d).map(a=>[a.sid,a]));
+  const h=isHol(d);
+  view(`<div class="phead"><h2>${T('s_day')}</h2><div class="acts"><button class="ghost sm" id="aprev">‹</button><input type="date" id="aday" value="${d}" style="width:auto"><button class="ghost sm" id="anext">›</button></div></div>
+  ${h?`<p class="note">${T('holiday',{n:esc(h.name)})}</p>`:isRest(d)?`<p class="note">${T('restDay')}</p>`:''}
+  ${MD.run?.status==='locked'?`<p class="note">${T('lockedMonth')}</p>`:''}
+  <p class="hint" style="margin-bottom:10px">${T('autoNote',{t:esc(D.work.start||'09:00'),g:D.work.grace??10})}</p>
+  ${people.length?`<div class="scroll"><table class="att"><thead><tr><th>${T('name')}</th><th>${T('in')}</th><th>${T('out')}</th><th>${T('status')}</th><th class="n">${T('otN')}</th><th class="n">${T('otR')}</th><th class="n">${T('otP')}</th><th>${T('note')}</th></tr></thead><tbody>
+  ${people.map(s=>{const r=rows[s.id],stt=autoStatus(s,d,r),l=onLeave(s.id,d);const dis=locked?'disabled':'';
+  return `<tr data-row="${s.id}" class="${locked?'locked':''}"><td><b>${esc(s.name)}</b><div class="hint">${esc(s.no)} · ${esc(s.dept)}${l?' · '+T('lt_'+l.type):''}</div></td>
+  <td><input class="t" type="time" data-f="in" value="${r?.in||''}" ${dis}></td><td><input class="t" type="time" data-f="out" value="${r?.out||''}" ${dis}></td>
+  <td><select data-f="status" ${dis}>${opts(ATT,stt,x=>T('at_'+x))}</select>${r?'':'<div class="hint">·</div>'}</td>
+  <td><input class="h" type="number" min="0" max="24" step="0.5" data-f="otN" value="${r?.otN||''}" ${dis}></td><td><input class="h" type="number" min="0" max="24" step="0.5" data-f="otR" value="${r?.otR||''}" ${dis}></td>
+  <td><input class="h" type="number" min="0" max="24" step="0.5" data-f="otP" value="${r?.otP||''}" ${dis}></td><td><input data-f="note" value="${esc(r?.note||'')}" ${dis} style="min-width:120px"></td></tr>`}).join('')}</tbody></table></div>
+  ${locked?'':`<div class="foot" style="justify-content:flex-start"><button id="asave">${T('saveDay')}</button></div>`}`:empty()}`);
+  $('aday').onchange=e=>{if(e.target.value){st.aday=e.target.value;vAttDay()}};
+  $('aprev').onclick=()=>{st.aday=addD(st.aday,-1);vAttDay()};$('anext').onclick=()=>{st.aday=addD(st.aday,1);vAttDay()};
+  $('view').querySelectorAll('input[data-f="in"]').forEach(i=>i.addEventListener('change',()=>{const tr=i.closest('tr'),s=tr.querySelector('[data-f="status"]');
+    if(['present','late'].includes(s.value))s.value=lateOf(i.value)?'late':'present'}));
+  if($('asave'))$('asave').onclick=async()=>{const out=[...$('view').querySelectorAll('tr[data-row]')].map(tr=>{const g=f=>tr.querySelector(`[data-f="${f}"]`).value;
+    return {sid:+tr.dataset.row,date:d,in:g('in'),out:g('out'),status:g('status'),otN:g('otN'),otR:g('otR'),otP:g('otP'),note:g('note')}});
+    const r=await api('attSave',{rows:out});if(r){toast(T('t_saved'));await loadMonth(m);vAttDay()}};
+}
+async function vAttMonth(){
+  const m=st.amonth;view(`<p class="empty">${T('loading')}</p>`);
+  if(!MD||MD.month!==m)await loadMonth(m);if(tab!=='att')return;
+  const people=D.staff.filter(s=>activeOn(s,m+'-'+pad(dim(m)))||activeOn(s,m+'-01'));
+  const sum=sid=>{const a=MD.att.filter(x=>x.sid===sid),c=k=>a.filter(x=>x.status===k).length;return {p:c('present'),l:c('late'),a:c('absent'),h:c('half'),lv:c('leave'),n:a.reduce((s,x)=>s+x.otN,0),r:a.reduce((s,x)=>s+x.otR,0),ph:a.reduce((s,x)=>s+x.otP,0),rec:a.length}};
+  const rows=people.map(s=>({s,x:sum(s.id)}));
+  view(`<div class="phead"><h2>${T('s_month')}</h2><div class="acts"><input type="month" id="amonth" value="${m}" style="width:auto"><button class="ghost" id="amXl">${T('excel')}</button></div></div>
+  ${rows.length?`<div class="scroll"><table><thead><tr><th>${T('name')}</th><th class="n">${T('at_present')}</th><th class="n">${T('at_late')}</th><th class="n">${T('at_absent')}</th><th class="n">${T('at_half')}</th><th class="n">${T('at_leave')}</th><th class="n">${T('otN')}</th><th class="n">${T('otR')}</th><th class="n">${T('otP')}</th></tr></thead><tbody>
+  ${rows.map(({s,x})=>`<tr><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td><td class="n">${x.p}</td><td class="n ${x.l?'neg':''}">${x.l}</td><td class="n ${x.a?'neg':''}">${x.a}</td><td class="n">${x.h}</td><td class="n">${x.lv}</td><td class="n">${x.n}</td><td class="n">${x.r}</td><td class="n">${x.ph}</td></tr>`).join('')}</tbody></table></div>`:empty()}`);
+  $('amonth').onchange=e=>{if(e.target.value){st.amonth=e.target.value;vAttMonth()}};
+  $('amXl').onclick=()=>xlsx([['Staff no','Name','Present','Late','Absent','Half day','Leave','OT normal','OT rest day','OT public holiday'],...rows.map(({s,x})=>[s.no,s.name,x.p,x.l,x.a,x.h,x.lv,x.n,x.r,x.ph])],'MOVE attendance '+m);
+}
+let impRows=[];
+function vImport(){
+  view(`<div class="card"><h2>${T('s_import')}</h2><p class="hint">${T('impHint')}</p><textarea id="imp" style="min-height:180px;margin-top:10px;font-family:ui-monospace,monospace;font-size:13px" placeholder="MS-0002	2026-11-27	08:52	18:05"></textarea>
+  <div class="foot" style="justify-content:flex-start"><button class="ghost" id="impPrev">${T('preview')}</button><button id="impGo" disabled>${T('importN',{n:0})}</button></div><div id="impOut"></div></div>`);
+  $('impPrev').onclick=()=>{impRows=[];let bad=0;
+    for(const line of $('imp').value.split(/\r?\n/)){if(!line.trim())continue;const c=line.split(/\t|,|;/).map(x=>x.trim());const s=byNo((c[0]||'').toUpperCase());
+      let d=c[1]||'';const m=d.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)d=`${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+      const tm=x=>{const k=(x||'').match(/^(\d{1,2}):(\d{2})/);return k?pad(k[1])+':'+k[2]:''};
+      if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(d)){bad++;continue}
+      const tin=tm(c[2]),tout=tm(c[3]);let status=onLeave(s.id,d)?'leave':!tin?(isHol(d)?'ph':isRest(d)?'off':'absent'):lateOf(tin)?'late':'present';
+      impRows.push({sid:s.id,no:s.no,name:s.name,date:d,in:tin,out:tout,status,otN:Number(c[4])||0,otR:0,otP:0,note:''})}
+    $('impGo').disabled=!impRows.length;$('impGo').textContent=T('importN',{n:impRows.length});
+    $('impOut').innerHTML=(bad?`<p class="flag">${T('badRows',{n:bad})}</p>`:'')+(impRows.length?`<div class="scroll"><table><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('date')}</th><th>${T('in')}</th><th>${T('out')}</th><th>${T('status')}</th><th class="n">${T('otN')}</th></tr></thead><tbody>${impRows.slice(0,300).map(r=>`<tr><td class="code">${esc(r.no)}</td><td>${esc(r.name)}</td><td>${r.date}</td><td>${r.in}</td><td>${r.out}</td><td>${T('at_'+r.status)}</td><td class="n">${r.otN}</td></tr>`).join('')}</tbody></table></div>`:'')};
+  $('impGo').onclick=async()=>{const r=await api('attSave',{rows:impRows.map(({no,name,...x})=>x),imported:true});if(r){toast(T('t_saved')+' · '+r.n);impRows=[];MD=null;vImport()}};
+}
+
+/* ---------- payroll ---------- */
+async function vPay(){
+  const m=st.pmonth;view(`<p class="empty">${T('loading')}</p>`);
+  if(!MD||MD.month!==m)await loadMonth(m);if(tab!=='pay')return;
+  const run=MD.run,S=MD.slips,lock=run?.status==='locked';
+  const sum=k=>r2(S.reduce((a,x)=>a+(x[k]||0),0));
+  const head=`<div class="phead"><h2>${T('t_pay')} · ${m} ${run?pill(lock?'posted':'draft',T('st_'+run.status)):''}</h2><div class="acts"><input type="month" id="pmonth" value="${m}" style="width:auto">
+  ${!lock&&can('pay')?`<button ${run?'class="ghost"':''} id="pcalc">${T(run?'recalc':'calc')}</button>`:''}${run&&!lock&&can('pay_lock')&&S.length?`<button id="plock">${T('lock')}</button>`:''}${lock&&can('pay_unlock')?`<button class="danger" id="punlock">${T('unlock')}</button>`:''}</div></div>`;
+  if(!run){view(head+`<div class="card"><p>${T('noRun')}</p><p class="hint">${T('calcHint')}</p></div><p class="note">${T('statNote')}</p>`);bindPay();return}
+  const agencies=r2(sum('epfEe')+sum('epfEr')+sum('socsoEe')+sum('socsoEr')+sum('eisEe')+sum('eisEr')+sum('pcb'));
+  view(head+`<div class="kpis"><div class="kpi"><span>${T('gross')}</span><b>RM ${fmt(sum('gross'))}</b></div><div class="kpi"><span>${T('toStaff')}</span><b>RM ${fmt(sum('net'))}</b></div>
+  <div class="kpi"><span>${T('agencies')}</span><b>RM ${fmt(agencies)}</b></div><div class="kpi"><span>${T('costTot')}</span><b>RM ${fmt(sum('gross')+sum('epfEr')+sum('socsoEr')+sum('eisEr'))}</b></div></div>
+  <div class="acts" style="justify-content:flex-start;margin-bottom:12px"><button class="ghost" id="pxl">${T('excel')}</button><button class="ghost" id="pbank">${T('bankList')}</button><button class="ghost" id="pall">${T('printAll')}</button></div>
+  ${lock?'':`<p class="hint" style="margin-bottom:10px">${T('calcHint')}</p>`}
+  <div class="scroll"><table><thead><tr><th>${T('name')}</th><th class="n">${T('basic')}</th><th class="n">${T('otPay')}</th><th class="n">${T('gross')}</th><th class="n">${T('epfEe')}</th><th class="n">${T('socsoEe')}</th><th class="n">${T('eisEe')}</th><th class="n">${T('pcb')}</th><th class="n">${T('net')}</th><th class="n">${T('epfEr')}</th><th class="n">${T('socsoEr')}</th><th class="n">${T('eisEr')}</th><th></th></tr></thead><tbody>
+  ${S.map(p=>`<tr><td><b>${esc(p.snap.name)}</b><div class="hint">${esc(p.snap.no)} · ${esc(p.snap.dept)}${p.inputs.days<p.inputs.dim?' · '+T('prorated',{d:p.inputs.days,m:p.inputs.dim}):''}</div></td><td class="n">${fmt(p.basic)}</td><td class="n">${fmt(p.ot)}</td><td class="n">${fmt(p.gross)}</td>
+  <td class="n">${fmt(p.epfEe)}</td><td class="n">${fmt(p.socsoEe)}</td><td class="n">${fmt(p.eisEe)}</td><td class="n">${fmt(p.pcb)}</td><td class="n"><b>${fmt(p.net)}</b></td><td class="n">${fmt(p.epfEr)}</td><td class="n">${fmt(p.socsoEr)}</td><td class="n">${fmt(p.eisEr)}</td>
+  <td><div class="acts">${lock||!can('pay')?'':`<button class="sm ghost" data-sedit="${p.id}">${T('edit')}</button>`}<button class="sm ghost" data-slip="${p.id}">${T('slip')}</button></div></td></tr>`).join('')}
+  <tr class="tot"><td>${T('total')} · ${S.length}</td><td class="n">${fmt(sum('basic'))}</td><td class="n">${fmt(sum('ot'))}</td><td class="n">${fmt(sum('gross'))}</td><td class="n">${fmt(sum('epfEe'))}</td><td class="n">${fmt(sum('socsoEe'))}</td><td class="n">${fmt(sum('eisEe'))}</td><td class="n">${fmt(sum('pcb'))}</td><td class="n">${fmt(sum('net'))}</td><td class="n">${fmt(sum('epfEr'))}</td><td class="n">${fmt(sum('socsoEr'))}</td><td class="n">${fmt(sum('eisEr'))}</td><td></td></tr></tbody></table></div>
+  <p class="note">${T('statNote')}</p>`);
+  bindPay();
+  $('pxl').onclick=()=>xlsx([['Staff no','Name','Department','Basic','Allowance','OT','Bonus','Other add','Unpaid leave','Other deduction','Gross','EPF EE','SOCSO EE','EIS EE','PCB','Net','EPF ER','SOCSO ER','EIS ER','IC','EPF no','SOCSO no','Tax no'],
+    ...S.map(p=>[p.snap.no,p.snap.name,p.snap.dept,p.basic,p.allowance,p.ot,p.bonus,p.otherAdd,-p.unpaid,-p.otherDed,p.gross,p.epfEe,p.socsoEe,p.eisEe,p.pcb,p.net,p.epfEr,p.socsoEr,p.eisEr,p.snap.ic,p.snap.epf,p.snap.socso,p.snap.tax])],'MOVE payroll '+m);
+  $('pbank').onclick=()=>xlsx([['Name','IC','Bank','Account no','Net pay (RM)','Reference'],...S.map(p=>[p.snap.name,p.snap.ic,p.snap.bank,p.snap.acc,p.net,'SALARY '+m])],'MOVE bank list '+m);
+  $('pall').onclick=()=>printSlips(S);
+}
+function bindPay(){
+  $('pmonth').onchange=e=>{if(e.target.value){st.pmonth=e.target.value;vPay()}};
+  if($('pcalc'))$('pcalc').onclick=async()=>{const r=await api('payRun',{month:st.pmonth});if(r){toast(T('t_saved')+' · '+r.n+(r.missing.length?' · '+T('missing',{n:r.missing.join(', ')}):''),r.missing.length>0);MD=null;await load()}};
+  if($('plock'))$('plock').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent=T('delAsk');toast(T('lockAsk'));return}
+    api('payLock',{month:st.pmonth}).then(r=>{if(r){toast(T('st_locked'));MD=null;load()}})};
+  if($('punlock'))$('punlock').onclick=()=>{modal(`<h2>${T('unlock')} ${esc(st.pmonth)}</h2><div style="margin-top:12px">${fld('ureason',T('unlockReason'),'')}</div><div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button class="danger" id="ugo">${T('unlock')}</button></div>`);
+    $('ugo').onclick=async()=>{if(!v('ureason'))return toast(T('t_missing'),1);const r=await api('payUnlock',{month:st.pmonth,reason:v('ureason')});if(r){M.classList.remove('on');MD=null;load()}}};
+}
+function slipEdit(id){const p=MD.slips.find(x=>x.id===id),it=p.inputs.items||{};
+  modal(`<h2>${T('editSlip')}</h2><p class="hint">${esc(p.snap.no)} · ${esc(p.snap.name)}</p><div class="grid" style="margin-top:12px">
+  ${fld('eall',T('allowance'),it.allowance??p.allowance,'number','min="0" step="0.01"')}${fld('ebonus',T('bonus'),it.bonus||'','number','min="0" step="0.01"')}
+  ${fld('eadd',T('otherAdd'),it.otherAdd||'','number','min="0" step="0.01"')}${fld('eaddl',T('label'),it.addLabel||'')}
+  ${fld('eded',T('otherDed'),it.otherDed||'','number','min="0" step="0.01"')}${fld('ededl',T('label'),it.dedLabel||'')}
+  ${fld('eul',T('unpaidDays'),it.unpaidDays??'','number','min="0" max="31" step="0.5"')}</div>
+  <p class="hint">${T('lt_UL')}: ${p.inputs.unpaidFromLeave||0} · OT: ${p.inputs.ot?.normal||0} / ${p.inputs.ot?.rest||0} / ${p.inputs.ot?.ph||0} h</p>
+  <div style="margin-top:12px">${fld('enote',T('note'),p.note||'')}</div>
+  <div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="esave">${T('save')}</button></div>`);
+  $('esave').onclick=async()=>{const r=await api('slipEdit',{id,allowance:v('eall'),bonus:v('ebonus'),otherAdd:v('eadd'),addLabel:v('eaddl'),otherDed:v('eded'),dedLabel:v('ededl'),unpaidDays:v('eul'),note:v('enote')});
+    if(r){M.classList.remove('on');toast(T('t_saved'));MD=null;vPay()}}}
+function slipHtml(p){const c=D.company||{},s=p.snap,it=p.inputs.items||{},ln=(a,b)=>`<div class="ln"><span>${esc(a)}</span><span>${b}</span></div>`;
+  const mon=new Date(MD.month+'-01T00:00:00Z').toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+  return `<div class="slip"><div class="h"><div><b style="font-size:15px">${esc(c.name||'MOVE INDUSTRIAL TECHNOLOGY SDN BHD')}</b>${c.reg?`<div>${esc(c.reg)}</div>`:''}${c.address?`<div>${esc(c.address)}</div>`:''}</div><div style="text-align:right"><b style="font-size:15px">PAYSLIP</b><div>${mon}</div></div></div>
+  <div class="meta"><div>Name: <b>${esc(s.name)}</b></div><div>Staff no: <b>${esc(s.no)}</b></div><div>Department: ${esc(s.dept)}</div><div>Position: ${esc(s.pos||'')}</div><div>IC / Passport: ${esc(s.ic||'')}</div><div>Bank: ${esc(s.bank||'')} ${esc(s.acc||'')}</div><div>EPF no: ${esc(s.epf||'')}</div><div>SOCSO no: ${esc(s.socso||'')}</div><div>Tax no: ${esc(s.tax||'')}</div></div>
+  <div class="cols"><div><b>Earnings</b>${ln('Basic salary'+(p.inputs.days<p.inputs.dim?` (${p.inputs.days}/${p.inputs.dim} days)`:''),fmt(p.basic))}${p.allowance?ln('Allowance',fmt(p.allowance)):''}${p.ot?ln(`Overtime (${p.inputs.ot.normal||0}/${p.inputs.ot.rest||0}/${p.inputs.ot.ph||0} h)`,fmt(p.ot)):''}${p.bonus?ln('Bonus / commission',fmt(p.bonus)):''}${p.otherAdd?ln(it.addLabel||'Other addition',fmt(p.otherAdd)):''}${p.unpaid?ln(`Unpaid leave (${p.unpaidDays} days)`,'-'+fmt(p.unpaid)):''}
+  <div class="ln tot"><span>Gross pay</span><span>${fmt(p.gross)}</span></div></div>
+  <div><b>Deductions</b>${ln('EPF',fmt(p.epfEe))}${ln('SOCSO',fmt(p.socsoEe))}${ln('EIS',fmt(p.eisEe))}${ln('PCB (income tax)',fmt(p.pcb))}${p.otherDed?ln(it.dedLabel||'Other deduction',fmt(p.otherDed)):''}
+  <div class="ln tot"><span>Total deductions</span><span>${fmt(p.epfEe+p.socsoEe+p.eisEe+p.pcb+p.otherDed)}</span></div></div></div>
+  <div class="ln tot" style="font-size:15px;margin-top:14px"><span>NET PAY (RM)</span><span>${fmt(p.net)}</span></div>
+  <div style="margin-top:12px"><b>Employer contributions</b>${ln('EPF',fmt(p.epfEr))}${ln('SOCSO',fmt(p.socsoEr))}${ln('EIS',fmt(p.eisEr))}</div>
+  <p style="margin-top:18px;font-size:11px;color:#666">This is a computer-generated payslip by Move Industrial Technology Sdn Bhd. No signature is required.</p></div>`}
+function printSlips(list){$('print').innerHTML=list.map(slipHtml).join('');window.print()}
+
+/* ---------- users ---------- */
+function vUsers(){const ma=me.role==='MA',hods=D.users.filter(u=>u.role==='HOD'&&u.on);
+  view(`<div class="phead"><h2>${T(ma?'t_admin':'t_users')}</h2><button id="uAdd">${T('newUser')}</button></div><p class="hint" style="margin-bottom:12px">${T(ma?'adminHint':'subHint')}</p>
+  <table class="stack"><thead><tr><th>${T('username')}</th><th>${T('name')}</th><th>${T('level')}</th><th>${T('reportsTo')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
+  ${D.users.map(u=>`<tr><td class="code">${esc(u.u)}</td><td>${esc(u.name)}${u.position?`<div class="hint">${esc(u.position)}</div>`:''}</td><td>${T('lv_'+u.role)}</td><td>${esc(uname(u.to))}</td><td>${u.on?T('active'):pill('void',T('inactive'))}</td>
+  <td><div class="acts">${u.mine?`<button class="sm ghost" data-uedit="${esc(u.u)}">${T('edit')}</button><button class="sm ghost" data-upw="${esc(u.u)}">${T('resetPw')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`);
+  $('uAdd').onclick=()=>userForm(null,ma,hods)}
+function userForm(u,ma,hods){const x=u?D.users.find(y=>y.u===u):{role:ma?'HOD':'EXEC',on:true};
+  modal(`<h2>${T(u?'editUser':'newUser')}</h2><div class="grid" style="margin-top:12px">${u?'':fld('nu',T('username')+' *','','text','autocapitalize="none"')}${fld('nn',T('name')+' *',x.name)}${fld('npos',T('pos'),x.position)}
+  ${ma?sel('nl',T('level'),['HOD','EXEC'],x.role,y=>T('lv_'+y)):''}${ma?sel('nto',T('reportsTo'),['',...hods.map(h=>h.u)],x.to,y=>y?uname(y):'—'):''}
+  ${fld('nph',T('phone'),x.phone,'tel')}${fld('nem',T('email'),x.email,'email')}${u?sel('non',T('status'),['1','0'],x.on?'1':'0',y=>T(y==='1'?'active':'inactive')):fld('npw',T('setPw')+' *','','text','autocomplete="off"')}</div>
+  ${u?'':`<p class="hint">${T('pwHintNew')}</p>`}<div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="nsave">${T('save')}</button></div>`);
+  $('nsave').onclick=async()=>{const b={u:u||v('nu'),name:v('nn'),position:v('npos'),level:ma?v('nl'):'EXEC',to:ma?v('nto'):'',phone:v('nph'),email:v('nem')};
+    const r=u?await api('userEdit',{...b,on:v('non')==='1'}):await api('userCreate',{...b,pw:$('npw').value});if(r){M.classList.remove('on');toast(T('t_saved'));load()}}}
+function userPw(u){modal(`<h2>${T('resetPw')} · ${esc(u)}</h2><div style="margin-top:12px">${fld('rpw',T('setPw'),'','text','autocomplete="off"')}</div><p class="hint">${T('pwHintNew')}</p><div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="rgo">${T('save')}</button></div>`);
+  $('rgo').onclick=async()=>{if(await api('userReset',{u,pw:$('rpw').value})){M.classList.remove('on');toast(T('t_saved'))}}}
+
+/* ---------- settings & audit ---------- */
+function vSet(){const c=D.company,w=D.work;
+  view(`<div class="card"><h2>${T('co')}</h2><div class="grid">${fld('cn',T('coName'),c.name)}${fld('cr',T('reg'),c.reg)}${fld('ca',T('address'),c.address)}${fld('ce',T('epfEmp'),c.epfEmployerNo)}${fld('cs',T('socsoEmp'),c.socsoEmployerNo)}${fld('ct',T('taxEmp'),c.taxEmployerNo)}</div></div>
+  <div class="card"><h2>${T('workT')}</h2><div class="grid">${fld('ws',T('wStart'),w.start,'time')}${fld('we',T('wEnd'),w.end,'time')}${fld('wg',T('grace'),w.grace,'number','min="0" max="120"')}${fld('wd',T('divisor'),w.dayDivisor,'number','min="20" max="31"')}${fld('wh',T('dayHours'),w.dayHours,'number','min="1" max="12" step="0.5"')}</div>
+  <div style="margin-top:12px"><label>${T('otRates')}</label><div class="row"><div><input id="o1" type="number" step="0.5" value="${w.otNormal}"></div><div><input id="o2" type="number" step="0.5" value="${w.otRest}"></div><div><input id="o3" type="number" step="0.5" value="${w.otPh}"></div></div></div>
+  <div style="margin-top:12px"><label>${T('restDays')}</label><div class="row" style="gap:14px">${T('dow').map((d,i)=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-rd="${i}" ${(w.restDays||[]).includes(i)?'checked':''}> ${d}</label>`).join('')}</div></div>
+  <div class="foot" style="justify-content:flex-start"><button id="setSave">${T('save')}</button></div></div>
+  <div class="card"><h2>${T('hol')}</h2><p class="hint" style="margin-bottom:10px">${T('holHint')}</p><div class="row"><div>${fld('hd',T('date'),'','date')}</div><div style="flex:2 1 220px">${fld('hn',T('name'),'')}</div><div style="flex:0 0 auto"><button id="hadd">${T('addHol')}</button></div></div>
+  ${D.holidays.length?`<table style="margin-top:12px"><tbody>${D.holidays.slice().reverse().map(h=>`<tr><td>${h.date} · ${T('dow')[dow(h.date)]}</td><td>${esc(h.name)}</td><td><div class="acts"><button class="sm ghost" data-hdel="${h.date}">×</button></div></td></tr>`).join('')}</tbody></table>`:''}</div>`);
+  $('setSave').onclick=async()=>{const r=await api('settingsSave',{company:{name:v('cn'),reg:v('cr'),address:v('ca'),epfEmployerNo:v('ce'),socsoEmployerNo:v('cs'),taxEmployerNo:v('ct')},
+    work:{start:v('ws'),end:v('we'),grace:v('wg'),dayDivisor:v('wd'),dayHours:v('wh'),otNormal:v('o1'),otRest:v('o2'),otPh:v('o3'),restDays:[...$('view').querySelectorAll('[data-rd]:checked')].map(x=>+x.dataset.rd)}});if(r){toast(T('t_saved'));load()}};
+  $('hadd').onclick=async()=>{if(await api('holidaySave',{date:v('hd'),name:v('hn')}))load()}}
+function vAudit(){view(D.audit.length?`<table class="stack"><thead><tr><th>${T('when')}</th><th>${T('who')}</th><th>${T('action')}</th><th>${T('detail')}</th></tr></thead><tbody>${D.audit.map(a=>`<tr><td style="white-space:nowrap">${a.at}</td><td>${esc(uname(a.who))}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table>`:empty())}
+
+/* ---------- excel ---------- */
+function xlsx(rows,name){if(!window.XLSX)return toast(T('t_retry'),1);const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sheet1');XLSX.writeFile(wb,name+'.xlsx')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-staff]');if(!b)return;const d=b.dataset;
+  if('x' in d)return shut();
+  if(d.sub){sub[tab]=d.sub;return render()}
+  if(d.staff&&!e.target.closest('button'))return staffForm(+d.staff);
+  if(d.lok||d.lno){if(await api('leaveDecide',{id:+(d.lok||d.lno),ok:!!d.lok})){toast(T(d.lok?'lst_approved':'lst_rejected'));load()}return}
+  if(d.lcx){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('leaveCancel',{id:+d.lcx})){toast(T('lst_cancelled'));MD=null;load()}return}
+  if(d.sedit)return slipEdit(+d.sedit);
+  if(d.slip){const p=MD.slips.find(x=>x.id===+d.slip);modal(slipHtml(p)+`<div class="foot"><button class="ghost" data-x>${T('close')}</button><button id="sprint">${T('print')}</button></div>`,true);$('sprint').onclick=()=>printSlips([p]);return}
+  if(d.uedit)return userForm(d.uedit,me.role==='MA',D.users.filter(u=>u.role==='HOD'&&u.on));
+  if(d.upw)return userPw(d.upw);
+  if(d.hdel){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('holidayDel',{date:d.hdel}))load();return}
+});
+$('main').addEventListener('input',e=>{if(e.target.id==='stq'){st.q=e.target.value;const p=e.target.selectionStart;render();const q=$('stq');q.focus();try{q.setSelectionRange(p,p)}catch(x){}}});
+$('main').addEventListener('change',e=>{const i=e.target.id;
+  if(i==='stdept'){st.dept=e.target.value;render()}if(i==='ststat'){st.status=e.target.value;render()}
+  if(i==='lyear'){st.lyear=e.target.value;render()}if(i==='lstat'){st.lstatus=e.target.value;render()}if(i==='ltype'){st.ltype=e.target.value;render()}});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
+const setLang=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('mhr-lang',lang)}catch(x){}document.documentElement.lang=lang==='en'?'en':'zh';enter()};
+$('langBtn').onclick=setLang;$('llang').onclick=setLang;
+$('themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('move-theme',r.dataset.theme)}catch(x){}};
+$('pwBtn').onclick=()=>pwForm(false);
+$('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});me=null;D=null;MD=null;enter()};
+$('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));$('lerr').textContent=T(j.error||'badLogin');return}$('lp').value='';await load()});
+document.documentElement.lang=lang==='en'?'en':'zh';
+load();
+}
