@@ -1,11 +1,16 @@
 import { timingSafeEqual } from 'crypto';
+import { sql } from '@/lib/db';
 import { APPS, linkKey } from '@/lib/links';
-import { staffForAccount } from '@/lib/staffno';
+import { linkAccount } from '@/lib/staffno';
 
-// Issues the company-wide staff no. (MIT-C0001 …) for a new account in another MOVE app.
-// The same person always gets the same number; a new person gets the next one.
-// Auth: header x-link-key must equal that app's link key (HR_LINK_KEY, or AFTERSALES_LINK_KEY for After Sales).
-//   POST { app, username, name, level, dept, position, phone, email, joinDate }  →  { staffId }
+// Before another MOVE app opens an account, it checks here that the staff no. was issued by HR.
+// People are registered in HR first; this never creates anyone.
+// Auth: header x-link-key must equal that app's link key (HR_LINK_KEY, AFTERSALES_LINK_KEY or MANAGEMENT_LINK_KEY).
+//   POST { app, staffId, username, check? }
+//     → { staffId, name, dept, position }   the account is linked to that person (check: true only looks it up)
+//     → 404 { error: 'unknown' }            HR has no such staff no.
+//     → 409 { error: 'resigned' }           that person has left
+//     → 409 { error: 'used', username }     that person already has another account in this app
 export const dynamic = 'force-dynamic';
 function keyOk(req, app) {
   const want = linkKey(app) || '', got = req.headers.get('x-link-key') || '';
@@ -15,12 +20,14 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const app = APPS.find(a => a.key === b.app);
   if (!app || !keyOk(req, app)) return Response.json({ error: 'key' }, { status: 401 });
-  const username = String(b.username || '').trim().slice(0, 60);
-  if (!username) return Response.json({ error: 'bad_request' }, { status: 400 });
-  const s = await staffForAccount(app, {
-    username, name: String(b.name || '').trim().slice(0, 120), level: b.level, dept: b.dept,
-    position: b.position || null, phone: b.phone || null, email: b.email || null,
-    joinDate: /^\d{4}-\d{2}-\d{2}$/.test(String(b.joinDate || '')) ? b.joinDate : null, active: b.active !== false,
-  });
-  return Response.json({ staffId: s.staff_no, created: s.created });
+  const staffId = String(b.staffId || '').trim().toUpperCase().slice(0, 20);
+  const username = String(b.username || '').trim().slice(0, 120);
+  if (!staffId || (!b.check && !username)) return Response.json({ error: 'bad_request' }, { status: 400 });
+  const s = (await sql`SELECT id, staff_no, name, dept, position, status FROM staff WHERE staff_no = ${staffId}`)[0];
+  if (!s) return Response.json({ error: 'unknown' }, { status: 404 });
+  if (s.status === 'resigned') return Response.json({ error: 'resigned', name: s.name }, { status: 409 });
+  const other = (await sql`SELECT username FROM staff_accounts WHERE staff_id = ${s.id} AND app = ${app.key} AND username <> ${username}`)[0];
+  if (other) return Response.json({ error: 'used', username: other.username, name: s.name }, { status: 409 });
+  if (!b.check) await linkAccount(s.id, app, username, true);
+  return Response.json({ staffId: s.staff_no, name: s.name, dept: s.dept, position: s.position });
 }

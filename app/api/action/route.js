@@ -150,43 +150,37 @@ const A = {
     return { ok: true, id };
   },
 
-  // Pull staff accounts from the other MOVE apps. One person = one HR record and one MIT-… number,
-  // however many apps they have an account in (accounts are linked in staff_accounts).
+  // Pull staff accounts from the other MOVE apps and link each to the person registered here (by the staff no. the app holds).
+  // People are registered in HR first, so an account HR cannot match is only reported, never added.
   // Name, job title, phone and email come from the app the person was first synced from; HR's own fields are left alone.
-  // Afterwards each app is told the HR number for its accounts, so every system shows the same staff no.
   async staffSync(me) {
     need(me, 'sync');
     const out = [];
-    for (const app of APPS) {
+    for (const app of APPS.filter(a => a.sync !== false)) {
       let feed;
       try { feed = await staffFeed(app); } catch (e) { out.push({ app: app.key, error: String(e.message || e) }); continue; }
-      let add = 0, upd = 0;
-      const assign = [];
+      let upd = 0;
+      const assign = [], unreg = [];
       for (const p of feed.staff || []) {
         const user = str(p.username, 60); if (!user) continue;
-        let dept = str(p.dept, 40).toUpperCase() || app.dept;
-        if (dept === 'ADMIN') dept = 'ADMINISTRATION';
-        if (!DEPTS.includes(dept)) dept = app.dept;
         const name = str(p.name, 120) || user, pos = opt(p.position, 80), phone = opt(p.phone, 40), email = opt(p.email, 120);
         const on = p.active !== false, join = p.joinDate && /^\d{4}-\d{2}-\d{2}/.test(p.joinDate) ? String(p.joinDate).slice(0, 10) : null;
         const sid = str(p.staffId, 20).toUpperCase() || null;
-        const s = await staffForAccount(app, { username: user, staffId: sid, name, level: p.level, dept, position: pos, phone, email, joinDate: join, active: on });
-        if (s.created) add++;
-        else {
-          await sql`UPDATE staff SET name = ${name}, position = COALESCE(${pos}, position), phone = COALESCE(${phone}, phone), email = COALESCE(${email}, email),
-            ext_active = ${on}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now()
-            WHERE id = ${s.id} AND source = ${app.key} AND ext_user = ${user}`;
-          upd++;
-        }
+        const s = await staffForAccount(app, { username: user, staffId: sid, active: on });
+        if (!s) { unreg.push(`${name} (${user})`); continue; }
+        await sql`UPDATE staff SET name = ${name}, position = COALESCE(${pos}, position), phone = COALESCE(${phone}, phone), email = COALESCE(${email}, email),
+          ext_active = ${on}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now()
+          WHERE id = ${s.id} AND source = ${app.key} AND ext_user = ${user}`;
+        upd++;
         if (app.assign && MIT_RE.test(s.staff_no) && sid !== s.staff_no) assign.push({ username: user, staffId: s.staff_no });
       }
       let sent = 0, assignErr = null;
       if (assign.length) {
         try { sent = (await assignStaffNos(app, assign)).updated ?? assign.length; } catch (e) { assignErr = String(e.message || e); }
       }
-      out.push({ app: app.key, add, upd, sent, ...(assignErr ? { assignErr } : {}) });
+      out.push({ app: app.key, add: 0, upd, unreg, sent, ...(assignErr ? { assignErr } : {}) });
     }
-    await audit(me.username, 'Synced staff', out.map(o => o.error ? `${o.app}: ${o.error}` : `${o.app}: +${o.add} / ${o.upd}${o.sent ? ` · ${o.sent} numbers sent` : ''}${o.assignErr ? ` · numbers not sent (${o.assignErr})` : ''}`).join(' · '));
+    await audit(me.username, 'Synced staff', out.map(o => o.error ? `${o.app}: ${o.error}` : `${o.app}: ${o.upd} linked${o.unreg.length ? ` · not registered in HR: ${o.unreg.join(', ')}` : ''}${o.sent ? ` · ${o.sent} numbers sent` : ''}${o.assignErr ? ` · numbers not sent (${o.assignErr})` : ''}`).join(' · '));
     return { ok: true, result: out };
   },
 

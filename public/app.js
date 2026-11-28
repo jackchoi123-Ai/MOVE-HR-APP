@@ -9,7 +9,7 @@ lv_MA:'Master Admin',lv_HOD:'HR Head of Department',lv_EXEC:'HR Executive',
 k_active:'Active staff',k_onleave:'On leave today',k_pending:'Leave waiting for approval',k_payroll:'Latest payroll (net)',k_probation:'On probation',
 pend:'Leave waiting for approval',none:'Nothing waiting',upcoming:'Leave in the next 14 days',todo:'Records to complete',todoHint:'Staff without these cannot be paid correctly.',
 noSalary:'no basic salary',noIc:'no IC / passport',noBank:'no bank account',noEpf:'no EPF no.',probEnd:'Probation ending (confirm date within 30 days)',
-s_list:'Staff list',addStaff:'Add staff',sync:'Sync from other MOVE apps',syncing:'Syncing…',syncRes:'{app}: {a} new, {u} updated',syncErr:'{app}: not reachable',notLinked:'Not linked to the other MOVE apps yet (HR_LINK_KEY)',
+s_list:'Staff list',addStaff:'Add staff',sync:'Sync from other MOVE apps',syncing:'Syncing…',syncRes:'{app}: {u} linked',syncUnreg:'{n} not registered in HR: {who}',src_management:'Management',syncErr:'{app}: not reachable',notLinked:'Not linked to the other MOVE apps yet (HR_LINK_KEY)',
 staffNo:'Staff no.',name:'Name',dept:'Department',pos:'Job title',join:'Join date',src:'Source',status:'Status',
 st_probation:'Probation',st_active:'Active',st_resigned:'Resigned',src_manual:'Added in HR',src_accounting:'Accounting',src_sales:'Sales',src_production:'Production',src_aftersales:'After Sales',kind:'Staff type',k_C:'C · Founding team',k_M:'M · Management',k_B:'B · Staff',k_I:'I · Part-time',k_T:'T · Commission-only / trial (no basic)',noAuto:'Leave blank for the next MIT number',
 srcOff:'Account disabled in {app}',syncNote:'Name, job title, phone and email come from the {app} app and are refreshed on every sync. Everything else is kept here.',
@@ -57,7 +57,7 @@ lv_MA:'Master Admin',lv_HOD:'HR 部门主管',lv_EXEC:'HR 专员',
 k_active:'在职员工',k_onleave:'今日请假',k_pending:'待批请假',k_payroll:'最近一期薪资（实发）',k_probation:'试用期',
 pend:'待批请假',none:'暂无待批',upcoming:'未来 14 天请假',todo:'待补资料',todoHint:'缺少这些资料就无法正确发薪。',
 noSalary:'未设底薪',noIc:'没有身份证/护照',noBank:'没有银行户口',noEpf:'没有 EPF 号码',probEnd:'试用期即将结束（30 天内转正）',
-s_list:'员工名单',addStaff:'新增员工',sync:'从其他 MOVE 系统同步',syncing:'同步中…',syncRes:'{app}：新增 {a}，更新 {u}',syncErr:'{app}：连不上',notLinked:'还没有连接其他 MOVE 系统（HR_LINK_KEY）',
+s_list:'员工名单',addStaff:'新增员工',sync:'从其他 MOVE 系统同步',syncing:'同步中…',syncRes:'{app}：已对上 {u} 人',syncUnreg:'{n} 人还没在 HR 登记：{who}',src_management:'管理系统',syncErr:'{app}：连不上',notLinked:'还没有连接其他 MOVE 系统（HR_LINK_KEY）',
 staffNo:'员工编号',name:'姓名',dept:'部门',pos:'职位',join:'入职日期',src:'来源',status:'状态',
 st_probation:'试用期',st_active:'在职',st_resigned:'已离职',src_manual:'HR 新增',src_accounting:'会计系统',src_sales:'销售系统',src_production:'生产系统',src_aftersales:'售后系统',kind:'员工类别',k_C:'C · 开创型',k_M:'M · 管理型',k_B:'B · Staff',k_I:'I · 兼职',k_T:'T · 无底薪合作销售 / 试用',noAuto:'留空则自动编下一个 MIT 编号',
 srcOff:'{app} 里的账号已停用',syncNote:'姓名、职位、电话和电邮来自{app}，每次同步会更新。其他资料保存在 HR 系统。',
@@ -220,7 +220,7 @@ function vStaff(){
   $('stXl').onclick=()=>xlsx([['Staff no','Name','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax','Source'],
     ...list.map(s=>[s.no,s.name,s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax,s.src])],'MOVE staff '+today());
   if($('syncBtn'))$('syncBtn').onclick=async e=>{e.target.disabled=true;e.target.textContent=T('syncing');const r=await api('staffSync',{});
-    if(r){toast(r.result.map(x=>x.error?T('syncErr',{app:srcLab(x.app)}):T('syncRes',{app:srcLab(x.app),a:x.add,u:x.upd})).join(' · '),r.result.some(x=>x.error));await load()}else render()};
+    if(r){toast(r.result.map(x=>x.error?T('syncErr',{app:srcLab(x.app)}):T('syncRes',{app:srcLab(x.app),u:x.upd})+(x.unreg&&x.unreg.length?' · '+T('syncUnreg',{n:x.unreg.length,who:x.unreg.join(', ')}):'')).join(' · '),r.result.some(x=>x.error));await load()}else render()};
 }
 function staffForm(id){
   const s=id?D.staff.find(x=>x.id===id):{status:'probation',type:'perm',nat:'MY',marital:'single',children:0,dept:'ADMINISTRATION'};
