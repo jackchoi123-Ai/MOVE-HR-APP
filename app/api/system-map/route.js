@@ -9,7 +9,7 @@ const rm = v => 'RM ' + Number(v ?? 0).toLocaleString('en-MY', { minimumFraction
 export async function GET(req) {
   const key = process.env.SYSTEM_MAP_KEY;
   if (!key || req.headers.get('x-system-key') !== key) return Response.json({ error: 'unauthorized' }, { status: 401 });
-  const [users, staff, src, lv, att, run, last] = await Promise.all([
+  const [users, staff, src, lv, att, run, last, locked] = await Promise.all([
     sql`SELECT role, active, count(*)::int AS c FROM users GROUP BY role, active`,
     sql`SELECT count(*) FILTER (WHERE status <> 'resigned')::int AS active, count(*) FILTER (WHERE status = 'probation')::int AS probation,
           count(*) FILTER (WHERE status <> 'resigned' AND basic = 0)::int AS nosalary FROM staff`,
@@ -21,6 +21,7 @@ export async function GET(req) {
     sql`SELECT r.month, r.status, coalesce(sum(p.gross), 0) AS gross, count(p.id)::int AS n FROM payroll_runs r LEFT JOIN payslips p ON p.run_id = r.id
         GROUP BY r.id ORDER BY r.month DESC LIMIT 1`,
     sql`SELECT max(at) AS at FROM audit`,
+    sql`SELECT count(*)::int AS c FROM payroll_runs WHERE status = 'locked'`,
   ]);
   const roles = {}; let total = 0, active = 0;
   for (const u of users) { total += u.c; if (u.active) { active += u.c; roles[u.role] = (roles[u.role] || 0) + u.c; } }
@@ -49,7 +50,7 @@ export async function GET(req) {
       { from: 'accounting', to: 'hr', zh: '会计系统用户 → 员工档案', en: 'Accounting users → staff records', state: on, lines: S.accounting || 0 },
       { from: 'sales', to: 'hr', zh: '销售系统用户 → 员工档案', en: 'Sales users → staff records', state: on, lines: S.sales || 0 },
       { from: 'production', to: 'hr', zh: '生产系统用户 → 员工档案', en: 'Production users → staff records', state: on, lines: S.production || 0 },
-      { from: 'hr', to: 'accounting', zh: '已锁定薪资 → 薪资分录', en: 'Locked payroll → salary journal', state: on, lines: 0 },
+      { from: 'hr', to: 'accounting', zh: '已锁定薪资 → 薪资分录', en: 'Locked payroll → salary journal', state: on, lines: locked[0].c },
     ],
   });
 }
