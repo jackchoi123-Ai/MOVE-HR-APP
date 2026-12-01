@@ -5,7 +5,7 @@ en:{appName:'HR System',username:'Username',password:'Password',signIn:'Sign in'
 mustChangeT:'Please set your own password',mustChangeHint:'Your password was set by an administrator. Choose a new one to continue.',mustChange:'Please change your password first',
 save:'Save',total:'Total',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
 t_dash:'Dashboard',t_staff:'Staff',t_leave:'Leave',t_att:'Attendance',t_pay:'Payroll',t_users:'Users',t_admin:'Admin Panel',t_set:'Settings',t_audit:'Audit trail',
-lv_MA:'Master Admin',lv_HOD:'HR Head of Department',lv_EXEC:'HR Executive',
+lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'Functions',fn_staff:'Staff records',fn_pay_edit:'Salary & bank details',fn_leave:'Record leave',fn_leave_ok:'Approve leave',fn_att:'Attendance',fn_pay:'Prepare payroll',fn_pay_lock:'Lock payroll',fn_settings:'Settings',fn_audit:'Audit trail',fn_sync:'Sync with other apps',fn_users:'Users',funcsHint:'Tick what this person can use. Changing the level fills in that level\'s usual set.',hodAll:'HOD has every function plus Users.',k_F:'F · Freelance (own numbering, not counted)',ty_freelance:'Freelance',sidUser:'Staff ID (issued in Staff records) *',sidUserHint:'Every user must first be registered as staff here.',t_sidneed:'Enter the Staff ID — register the person in Staff records first',t_sidunknown:'This Staff ID is not registered in HR',t_sidresigned:'This person has resigned',t_sidused:'This Staff ID already has an HR login',k_freelance:'Freelance (not counted)',
 k_active:'Active staff',k_onleave:'On leave today',k_pending:'Leave waiting for approval',k_payroll:'Latest payroll (net)',k_probation:'On probation',
 pend:'Leave waiting for approval',none:'Nothing waiting',upcoming:'Leave in the next 14 days',todo:'Records to complete',todoHint:'Staff without these cannot be paid correctly.',
 noSalary:'no basic salary',noIc:'no IC / passport',noBank:'no bank account',noEpf:'no EPF no.',probEnd:'Probation ending (confirm date within 30 days)',
@@ -38,8 +38,8 @@ agencies:'Payable to agencies',toStaff:'Payable to staff (bank)',costTot:'Total 
 missing:'Skipped (no basic salary): {n}',lockAsk:'Lock this payroll? Payslips become read-only.',unlockReason:'Reason for unlocking',
 statNote:'EPF, SOCSO, EIS and PCB follow the official tables and LHDN computerised method. Check the first real month against the KWSP / PERKESO tables and the LHDN e-PCB calculator before paying.',
 newUser:'New HR user',editUser:'Edit user',level:'Level',setPw:'Password (min 6)',pwHintNew:'The person will be asked to change it after their first sign-in.',resetPw:'Set password',active:'Active',inactive:'Disabled',
-adminHint:'Create HR HOD and HR Executive accounts. HOD approves leave, locks payroll and controls salaries; Executive keeps records and prepares payroll. Staff themselves do not log in.',
-subHint:'HR Executives you create keep records and prepare payroll; you approve leave and lock payroll.',
+adminHint:'Open HR logins at any level: HOD, Manager, Supervisor, Executive, Assistant, Intern. Each login needs a Staff ID registered in Staff records. A HOD sees Users and opens the levels below; the levels below HOD do not see Users and work with the functions ticked for them.',
+subHint:'Open logins for the levels below HOD and tick the functions each person can use. Each login needs a Staff ID registered in Staff records.',
 co:'Company',coName:'Company name',reg:'Company reg. no.',epfEmp:'EPF employer no.',socsoEmp:'SOCSO employer code',taxEmp:'LHDN employer no. (E)',
 workT:'Working time & overtime',wStart:'Work starts',wEnd:'Work ends',grace:'Late after (minutes)',divisor:'Days per month for daily rate',dayHours:'Normal hours per day',otRates:'OT rates: normal day · rest day · public holiday',restDays:'Rest days',
 dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],hol:'Public holidays',addHol:'Add',holHint:'Add national and Negeri Sembilan state holidays for the year. They mark attendance as public holiday and are skipped when counting leave days.',
@@ -53,7 +53,7 @@ zh:{appName:'人事管理系统',username:'用户名',password:'密码',signIn:'
 mustChangeT:'请设置你自己的密码',mustChangeHint:'你的密码是管理员设定的，请先换一个新密码再继续。',mustChange:'请先修改密码',
 save:'保存',total:'合计',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
 t_dash:'总览',t_staff:'员工档案',t_leave:'请假',t_att:'考勤',t_pay:'薪资',t_users:'用户',t_admin:'管理后台',t_set:'设置',t_audit:'审计记录',
-lv_MA:'Master Admin',lv_HOD:'HR 部门主管',lv_EXEC:'HR 专员',
+lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'功能',fn_staff:'员工档案',fn_pay_edit:'薪资与银行资料',fn_leave:'登记请假',fn_leave_ok:'批准请假',fn_att:'考勤',fn_pay:'起草薪资',fn_pay_lock:'锁定薪资',fn_settings:'设置',fn_audit:'审计记录',fn_sync:'与其他系统同步',fn_users:'用户',funcsHint:'勾选这个人可以使用的功能。换等级时会自动带出该等级的常用功能。',hodAll:'HOD 拥有全部功能和「用户」。',k_F:'F · 自由职业（独立编号，不计入统计）',ty_freelance:'自由职业',sidUser:'Staff ID（在员工档案里发出）*',sidUserHint:'每个用户都必须先在这里登记为员工。',t_sidneed:'请填写 Staff ID —— 先在员工档案里登记这个人',t_sidunknown:'这个 Staff ID 没有在 HR 登记',t_sidresigned:'这个人已离职',t_sidused:'这个 Staff ID 已经有 HR 登录账号',k_freelance:'自由职业（不计入）',
 k_active:'在职员工',k_onleave:'今日请假',k_pending:'待批请假',k_payroll:'最近一期薪资（实发）',k_probation:'试用期',
 pend:'待批请假',none:'暂无待批',upcoming:'未来 14 天请假',todo:'待补资料',todoHint:'缺少这些资料就无法正确发薪。',
 noSalary:'未设底薪',noIc:'没有身份证/护照',noBank:'没有银行户口',noEpf:'没有 EPF 号码',probEnd:'试用期即将结束（30 天内转正）',
@@ -86,8 +86,8 @@ agencies:'应付政府机构',toStaff:'应付员工（银行转账）',costTot:'
 missing:'已跳过（未设底薪）：{n}',lockAsk:'确定锁定这期薪资？锁定后工资单不能再修改。',unlockReason:'解锁原因',
 statNote:'EPF、SOCSO、EIS 和 PCB 按官方表格和 LHDN 电脑计算法计算。第一次正式发薪前，请用 KWSP / PERKESO 表格和 LHDN e-PCB 计算器核对一次。',
 newUser:'新增 HR 用户',editUser:'修改用户',level:'等级',setPw:'密码（至少 6 位）',pwHintNew:'对方第一次登录后会被要求自行修改密码。',resetPw:'设置密码',active:'启用',inactive:'已停用',
-adminHint:'开设 HR 主管和 HR 专员账号。主管负责批准请假、锁定薪资和管理薪资资料；专员负责登记资料和起草薪资。员工本人不登录。',
-subHint:'你开设的 HR 专员负责登记资料和起草薪资；请假审批和锁定薪资由你负责。',
+adminHint:'可以开设任何等级的 HR 登录：HOD、Manager、Supervisor、Executive、Assistant、Intern。每个登录都需要先在员工档案里登记的 Staff ID。HOD 可以看到「用户」并开设比自己低的等级；HOD 以下看不到「用户」，只能使用为他们勾选的功能。',
+subHint:'为 HOD 以下的等级开设登录，并为每个人勾选可以使用的功能。每个登录都需要先在员工档案里登记的 Staff ID。',
 co:'公司',coName:'公司名称',reg:'公司注册号',epfEmp:'EPF 雇主号码',socsoEmp:'SOCSO 雇主编号',taxEmp:'LHDN 雇主号码 (E)',
 workT:'工作时间与加班',wStart:'上班时间',wEnd:'下班时间',grace:'几分钟后算迟到',divisor:'日薪计算天数（每月）',dayHours:'每天正常工时',otRates:'加班倍数：平日 · 休息日 · 公共假期',restDays:'休息日',
 dow:['日','一','二','三','四','五','六'],hol:'公共假期',addHol:'加入',holHint:'每年加入全国和森美兰州的公共假期。考勤会自动标为公共假期，计算请假天数时也会跳过。',
@@ -188,13 +188,13 @@ function leaveRows(list,acts){return `<table class="stack"><thead><tr><th>${T('n
   <td><div class="acts">${acts&&l.status==='pending'&&can('leave_ok')?`<button class="sm" data-lok="${l.id}">${T('approve')}</button><button class="sm ghost" data-lno="${l.id}">${T('reject')}</button>`:''}
   ${acts&&(l.status==='approved'?can('leave_ok'):l.status==='pending'&&(l.by===me.u||can('leave_ok')))?`<button class="sm ghost" data-lcx="${l.id}">${T('cancelL')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table>`}
 function vDash(){
-  const t=today(),act=D.staff.filter(s=>s.status!=='resigned');
+  const t=today(),free=s=>/^MIT-F/.test(s.no||''),allAct=D.staff.filter(s=>s.status!=='resigned'),act=allAct.filter(s=>!free(s)),nFree=allAct.length-act.length;
   const ol=D.leaves.filter(l=>l.status==='approved'&&l.from<=t&&l.to>=t),pend=D.leaves.filter(l=>l.status==='pending');
   const up=D.leaves.filter(l=>l.status==='approved'&&l.from>t&&l.from<=addD(t,14)).sort((a,b)=>a.from.localeCompare(b.from));
   const run=D.runs[0];
   const todo=act.map(s=>({s,m:[!(s.basic>0)&&T('noSalary'),!s.ic&&T('noIc'),!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
   const prob=act.filter(s=>s.status==='probation'&&s.confirm&&s.confirm<=addD(t,30));
-  view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b></div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
+  view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b>${nFree?`<span>+ ${nFree} ${T('k_freelance')}</span>`:''}</div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
   <div class="kpi"><span>${T('k_pending')}</span><b>${pend.length}</b></div><div class="kpi"><span>${T('k_payroll')}</span><b>${run?`RM ${fmt(run.net)}`:'—'}</b>${run?`<span>${run.month} · ${T('st_'+run.status)}</span>`:''}</div></div>
   <div class="card"><h2>${T('pend')}</h2>${pend.length?leaveRows(pend,1):`<p class="empty">${T('none')}</p>`}</div>
   <div class="card"><h2>${T('k_onleave')}</h2>${ol.length?leaveRows(ol):empty()}</div>
@@ -230,13 +230,13 @@ function staffForm(id){
   modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
   ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
   <div class="sec">${T('secPersonal')}</div><div class="grid">
-  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBIT]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T'],(s.no||'').match(/^MIT-([CMBIT])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBITF]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T','F'],(s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
   ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
   ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
   ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>
   <div class="sec">${T('secJob')}</div><div class="grid">
   ${sel('fdept',T('dept')+' *',DEPTS,s.dept)}${fld('fpos',T('pos'),s.pos)}${sel('fto',T('reportsTo'),['',...people],s.to,x=>x?x+' · '+(byNo(x)?.name||''):'—')}
-  ${sel('ftype',T('empType'),['perm','contract','part','intern'],s.type,x=>T('ty_'+x))}${sel('fstat',T('status'),['probation','active','resigned'],s.status,x=>T('st_'+x))}
+  ${sel('ftype',T('empType'),['perm','contract','part','intern','freelance'],s.type,x=>T('ty_'+x))}${sel('fstat',T('status'),['probation','active','resigned'],s.status,x=>T('st_'+x))}
   ${fld('fjoin',T('join'),s.join,'date')}${fld('fconf',T('confirm'),s.confirm,'date')}${fld('fend',T('endDate'),s.end,'date')}${fld('fal',T('alOverride'),s.al,'number','min="0" max="60"')}</div>
   <div class="sec">${T('secPay')}</div>${pe?'':`<p class="hint">${T('payLocked')}</p>`}<div class="grid">
   ${fld('fbasic',T('basic'),s.basic??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}${fld('fallow',T('allowance'),s.allowance??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}
@@ -411,17 +411,30 @@ function printSlips(list){$('print').innerHTML=list.map(slipHtml).join('');windo
 
 /* ---------- users ---------- */
 function vUsers(){const ma=me.role==='MA',hods=D.users.filter(u=>u.role==='HOD'&&u.on);
+  const fl=u=>u.role==='MA'?'—':u.role==='HOD'?T('hodAll'):(u.funcs||[]).map(f=>T('fn_'+f)).join(' · ')||'—';
   view(`<div class="phead"><h2>${T(ma?'t_admin':'t_users')}</h2><button id="uAdd">${T('newUser')}</button></div><p class="hint" style="margin-bottom:12px">${T(ma?'adminHint':'subHint')}</p>
-  <table class="stack"><thead><tr><th>${T('username')}</th><th>${T('name')}</th><th>${T('level')}</th><th>${T('reportsTo')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
-  ${D.users.map(u=>`<tr><td class="code">${esc(u.u)}</td><td>${esc(u.name)}${u.position?`<div class="hint">${esc(u.position)}</div>`:''}</td><td>${T('lv_'+u.role)}</td><td>${esc(uname(u.to))}</td><td>${u.on?T('active'):pill('void',T('inactive'))}</td>
+  <table class="stack"><thead><tr><th>${T('username')}</th><th>${T('name')}</th><th>${T('staffNo')}</th><th>${T('level')}</th><th>${T('funcs')}</th><th>${T('reportsTo')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
+  ${D.users.map(u=>`<tr><td class="code">${esc(u.u)}</td><td>${esc(u.name)}${u.position?`<div class="hint">${esc(u.position)}</div>`:''}</td><td class="code">${esc(u.sid||'')}</td><td>${T('lv_'+u.role)}</td><td style="font-size:13px">${esc(fl(u))}</td><td>${esc(uname(u.to))}</td><td>${u.on?T('active'):pill('void',T('inactive'))}</td>
   <td><div class="acts">${u.mine?`<button class="sm ghost" data-uedit="${esc(u.u)}">${T('edit')}</button><button class="sm ghost" data-upw="${esc(u.u)}">${T('resetPw')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`);
   $('uAdd').onclick=()=>userForm(null,ma,hods)}
-function userForm(u,ma,hods){const x=u?D.users.find(y=>y.u===u):{role:ma?'HOD':'EXEC',on:true};
-  modal(`<h2>${T(u?'editUser':'newUser')}</h2><div class="grid" style="margin-top:12px">${u?'':fld('nu',T('username')+' *','','text','autocapitalize="none"')}${fld('nn',T('name')+' *',x.name)}${fld('npos',T('pos'),x.position)}
-  ${ma?sel('nl',T('level'),['HOD','EXEC'],x.role,y=>T('lv_'+y)):''}${ma?sel('nto',T('reportsTo'),['',...hods.map(h=>h.u)],x.to,y=>y?uname(y):'—'):''}
+function userForm(u,ma,hods){const R=D.roles;
+  const levels=ma?R.levels:R.levels.slice(1);
+  const x=u?D.users.find(y=>y.u===u):{role:levels[ma?0:2]||levels[0],on:true};
+  const used=new Set(D.users.filter(y=>y.u!==u&&y.sid).map(y=>y.sid));
+  const people=D.staff.filter(s=>s.status!=='resigned'&&!used.has(s.no));
+  const fbox=(lv,list)=>lv==='HOD'?`<p class="hint">${T('hodAll')}</p>`:`<div class="row" style="gap:10px 18px">${R.funcs.map(f=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" data-fn="${f}" ${list.includes(f)?'checked':''}> ${T('fn_'+f)}</label>`).join('')}</div>`;
+  modal(`<h2>${T(u?'editUser':'newUser')}</h2><div class="grid" style="margin-top:12px">${u?'':fld('nu',T('username')+' *','','text','autocapitalize="none"')}${fld('nn',T('name')+' *',x.name)}
+  <div><label for="nsid">${T('sidUser')}</label><select id="nsid"><option value="">—</option>${people.map(s=>`<option value="${esc(s.no)}" ${s.no===x.sid?'selected':''}>${esc(s.no)} · ${esc(s.name)}</option>`).join('')}</select></div>
+  ${fld('npos',T('pos'),x.position)}${sel('nl',T('level'),levels,x.role,y=>T('lv_'+y))}${ma?`<div id="ntoBox">${sel('nto',T('reportsTo'),['',...hods.map(h=>h.u)],x.to,y=>y?uname(y):'—')}</div>`:''}
   ${fld('nph',T('phone'),x.phone,'tel')}${fld('nem',T('email'),x.email,'email')}${u?sel('non',T('status'),['1','0'],x.on?'1':'0',y=>T(y==='1'?'active':'inactive')):fld('npw',T('setPw')+' *','','text','autocomplete="off"')}</div>
-  ${u?'':`<p class="hint">${T('pwHintNew')}</p>`}<div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="nsave">${T('save')}</button></div>`);
-  $('nsave').onclick=async()=>{const b={u:u||v('nu'),name:v('nn'),position:v('npos'),level:ma?v('nl'):'EXEC',to:ma?v('nto'):'',phone:v('nph'),email:v('nem')};
+  <p class="hint">${T('sidUserHint')}</p>
+  <div class="sec">${T('funcs')}</div><p class="hint" style="margin-bottom:8px">${T('funcsHint')}</p><div id="nfn">${fbox(x.role,u?(x.funcs||[]):R.defaults[x.role]||[])}</div>
+  ${u?'':`<p class="hint">${T('pwHintNew')}</p>`}<div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="nsave">${T('save')}</button></div>`,true);
+  const tob=()=>{if($('ntoBox'))$('ntoBox').hidden=v('nl')==='HOD'};tob();
+  $('nl').onchange=()=>{$('nfn').innerHTML=fbox(v('nl'),R.defaults[v('nl')]||[]);tob()};
+  $('nsid').onchange=()=>{const s=byNo(v('nsid'));if(s&&!v('nn'))$('nn').value=s.name;if(s&&!v('npos'))$('npos').value=s.pos||''};
+  $('nsave').onclick=async()=>{const funcs=[...$('nfn').querySelectorAll('[data-fn]:checked')].map(c=>c.dataset.fn);
+    const b={u:u||v('nu'),name:v('nn'),sid:v('nsid'),position:v('npos'),level:v('nl'),to:ma&&v('nl')!=='HOD'?v('nto'):'',phone:v('nph'),email:v('nem'),funcs};
     const r=u?await api('userEdit',{...b,on:v('non')==='1'}):await api('userCreate',{...b,pw:$('npw').value});if(r){M.classList.remove('on');toast(T('t_saved'));load()}}}
 function userPw(u){modal(`<h2>${T('resetPw')} · ${esc(u)}</h2><div style="margin-top:12px">${fld('rpw',T('setPw'),'','text','autocomplete="off"')}</div><p class="hint">${T('pwHintNew')}</p><div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="rgo">${T('save')}</button></div>`);
   $('rgo').onclick=async()=>{if(await api('userReset',{u,pw:$('rpw').value})){M.classList.remove('on');toast(T('t_saved'))}}}

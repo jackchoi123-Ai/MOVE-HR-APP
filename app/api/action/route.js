@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { sql } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
-import { can, canManage } from '@/lib/perms';
+import { can, canManage, below, LEVELS, FUNCS } from '@/lib/perms';
 import { computeSlip } from '@/lib/payroll';
 import { APPS, staffFeed, assignStaffNos } from '@/lib/links';
 import { KINDS, MIT_RE, withNextStaffNo, withKind, staffForAccount } from '@/lib/staffno';
@@ -86,6 +86,33 @@ function itemsOf(b) {
   return o;
 }
 
+// HOD reports to nobody; anyone else reports to an active HOD (Master Admin picks one, a HOD is the one themselves)
+async function reportsTo(me, level, want) {
+  if (level === 'HOD') return null;
+  if (me.role === 'HOD') return me.username;
+  const to = opt(want, 40);
+  if (!to) return null;
+  const h = (await sql`SELECT role, active FROM users WHERE username = ${to}`)[0];
+  if (!h || h.role !== 'HOD' || !h.active) throw new Err('t_reportsto');
+  return to;
+}
+// Every HR user is a registered staff member: the Staff ID must exist in HR, not be resigned, and not have another HR login
+async function staffNoFor(v, userId) {
+  const sid = str(v, 20).toUpperCase();
+  if (!sid) throw new Err('t_sidneed');
+  const s = (await sql`SELECT status FROM staff WHERE staff_no = ${sid}`)[0];
+  if (!s) throw new Err('t_sidunknown');
+  if (s.status === 'resigned') throw new Err('t_sidresigned');
+  const u = (await sql`SELECT username FROM users WHERE staff_no = ${sid} AND id IS DISTINCT FROM ${userId}`)[0];
+  if (u) throw new Err('t_sidused');
+  return sid;
+}
+// functions switched on for a user below HOD; null = the level's defaults
+function funcsOf(level, list) {
+  if (level === 'HOD' || !Array.isArray(list)) return null;
+  return [...new Set(list.map(String))].filter(f => FUNCS.includes(f));
+}
+
 const A = {
   // ----- staff -----
   async staffSave(me, b) {
@@ -99,7 +126,7 @@ const A = {
       nationality: pick(b.nat, ['MY', 'PR', 'FW'], 'MY'), marital: pick(b.marital, ['single', 'married_nw', 'married_w'], 'single'),
       children: Math.min(20, Math.max(0, parseInt(b.children) || 0)),
       phone: opt(b.phone, 40), email: opt(b.email, 120), address: opt(b.address, 300), emergency: opt(b.emergency, 200),
-      emp_type: pick(b.type, ['perm', 'contract', 'part', 'intern'], 'perm'), status: pick(b.status, ['probation', 'active', 'resigned'], 'probation'),
+      emp_type: b.kind === 'F' ? 'freelance' : pick(b.type, ['perm', 'contract', 'part', 'intern', 'freelance'], 'perm'), status: pick(b.status, ['probation', 'active', 'resigned'], 'probation'),
       join_date: optDate(b.join), confirm_date: optDate(b.confirm), end_date: optDate(b.end),
       epf_no: opt(b.epf, 30), socso_no: opt(b.socso, 30), tax_no: opt(b.tax, 30), notes: opt(b.notes, 1000),
       al_days: b.al === '' || b.al == null ? null : Math.min(60, Math.max(0, parseInt(b.al) || 0)),
@@ -118,10 +145,15 @@ const A = {
         basic = ${payF ? v.basic : s.basic}, allowance = ${payF ? v.allowance : s.allowance}, bank_name = ${payF ? v.bank_name : s.bank_name},
         bank_acc = ${payF ? v.bank_acc : s.bank_acc}, updated_at = now() WHERE id = ${s.id}`;
       const ch = [];
-      const newNo = withKind(s.staff_no, b.kind);
+      let newNo = withKind(s.staff_no, b.kind);
+      if (newNo === null) {
+        // moving into or out of freelance: a new number from the other series (the old one is kept in the audit trail)
+        newNo = (await withNextStaffNo(b.kind, async no => (await sql`UPDATE staff SET staff_no = ${no} WHERE id = ${s.id} RETURNING id`)[0]?.id)).no;
+      }
       if (newNo !== s.staff_no) {
         await sql`UPDATE staff SET staff_no = ${newNo} WHERE id = ${s.id}`;
         await sql`UPDATE staff SET reports_to = ${newNo} WHERE reports_to = ${s.staff_no}`;
+        await sql`UPDATE users SET staff_no = ${newNo} WHERE staff_no = ${s.staff_no}`;
         ch.push(`${s.staff_no} → ${newNo}`);
       }
       if (payF && (Number(s.basic) !== v.basic || Number(s.allowance) !== v.allowance)) ch.push(`salary ${s.basic}+${s.allowance} → ${v.basic}+${v.allowance}`);
@@ -260,7 +292,8 @@ const A = {
       ON CONFLICT (month) DO UPDATE SET month = EXCLUDED.month RETURNING id, status`)[0];
     if (run.status === 'locked') throw new Err('payroll_locked');
     const staff = await sql`SELECT * FROM staff WHERE (join_date IS NULL OR join_date <= ${end}::date)
-      AND (end_date IS NULL OR end_date >= ${start}::date) AND (status <> 'resigned' OR end_date >= ${start}::date) ORDER BY staff_no`;
+      AND (end_date IS NULL OR end_date >= ${start}::date) AND (status <> 'resigned' OR end_date >= ${start}::date)
+      AND staff_no !~ '^MIT-F' ORDER BY staff_no`;  // freelancers are paid on their own invoices, not through payroll
     const old = Object.fromEntries((await sql`SELECT staff_id, inputs, note FROM payslips WHERE run_id = ${run.id}`).map(p => [p.staff_id, p]));
     const missing = [], qs = [], keep = [];
     for (const s of staff) {
@@ -337,45 +370,44 @@ const A = {
   },
 
   // ----- users -----
-  // Master Admin (Admin Panel): HR HOD and HR Executive accounts. HOD (Users): HR Executives reporting to them.
+  // Master Admin (Admin Panel): any level, incl. HOD. HOD (Users): levels below HOD, reporting to them.
+  // Each user below HOD gets the functions their HOD switches on (funcs); none chosen = the level's defaults.
   async userCreate(me, b) {
     need(me, 'users');
     const username = str(b.u, 40).toLowerCase(), name = str(b.name, 120);
     if (!/^[a-z0-9._@-]{3,40}$/.test(username)) throw new Err('t_uformat');
     if (!name) throw new Err('t_missing');
-    let level = str(b.level, 8).toUpperCase(), to;
-    if (me.role === 'MA') {
-      if (!['HOD', 'EXEC'].includes(level)) throw new Err('t_missing');
-      to = level === 'HOD' ? null : opt(b.to, 40);
-      if (to) { const h = (await sql`SELECT role FROM users WHERE username = ${to}`)[0]; if (!h || h.role !== 'HOD') throw new Err('t_reportsto'); }
-    } else { level = 'EXEC'; to = me.username; }
+    const level = str(b.level, 12).toUpperCase();
+    if (!LEVELS.includes(level) || !below(me, level)) throw new Err('t_denied');
+    const to = await reportsTo(me, level, b.to);
     const pw = String(b.pw || '');
     if (pw.length < 6) throw new Err('t_pwshort');
-    const r = await sql`INSERT INTO users (username, password_hash, name, role, position, reports_to, phone, email, created_by, must_change)
-      VALUES (${username}, ${await bcrypt.hash(pw, 10)}, ${name}, ${level}, ${opt(b.position, 80)}, ${to}, ${opt(b.phone, 60)}, ${opt(b.email, 160)}, ${me.username}, true)
+    const f = funcsOf(level, b.funcs);
+    const sid = await staffNoFor(b.sid, null);
+    const r = await sql`INSERT INTO users (username, password_hash, name, role, position, reports_to, phone, email, created_by, must_change, funcs, staff_no)
+      VALUES (${username}, ${await bcrypt.hash(pw, 10)}, ${name}, ${level}, ${opt(b.position, 80)}, ${to}, ${opt(b.phone, 60)}, ${opt(b.email, 160)}, ${me.username}, true, ${f}, ${sid})
       ON CONFLICT (username) DO NOTHING RETURNING id`;
     if (!r[0]) throw new Err('t_uexists');
-    await audit(me.username, 'Created user', `${username} · ${name} · ${level}`);
+    await audit(me.username, 'Created user', `${username} · ${name} · ${level}${f ? ' · ' + f.join(', ') : ''}`);
     return { ok: true };
   },
   async userEdit(me, b) {
     need(me, 'users');
     const t = (await sql`SELECT * FROM users WHERE username = ${str(b.u, 40)}`)[0];
     if (!canManage(me, t)) throw new Err('t_denied');
-    let level = t.role, to = t.reports_to;
-    if (me.role === 'MA') {
-      const L = str(b.level, 8).toUpperCase();
-      if (['HOD', 'EXEC'].includes(L)) level = L;
-      to = level === 'HOD' ? null : opt(b.to, 40);
-      if (to) { const h = (await sql`SELECT role FROM users WHERE username = ${to}`)[0]; if (!h || h.role !== 'HOD') throw new Err('t_reportsto'); }
-    }
+    let level = t.role;
+    const L = str(b.level, 12).toUpperCase();
+    if (LEVELS.includes(L)) { if (!below(me, L)) throw new Err('t_denied'); level = L; }
+    const to = await reportsTo(me, level, b.to ?? t.reports_to);
     if (t.role === 'HOD' && (level !== 'HOD' || b.on === false)) {
       const team = await sql`SELECT 1 FROM users WHERE reports_to = ${t.username} AND active LIMIT 1`;
       if (team[0]) throw new Err('t_hasteam');
     }
+    const f = funcsOf(level, b.funcs);
     await sql`UPDATE users SET name = ${str(b.name, 120) || t.name}, role = ${level}, reports_to = ${to}, position = ${opt(b.position, 80)},
-      phone = ${opt(b.phone, 60)}, email = ${opt(b.email, 160)}, active = ${b.on !== false} WHERE id = ${t.id}`;
-    await audit(me.username, 'Edited user', `${t.username} · ${level}${b.on === false ? ' · disabled' : ''}`);
+      phone = ${opt(b.phone, 60)}, email = ${opt(b.email, 160)}, active = ${b.on !== false}, funcs = ${f},
+      staff_no = ${str(b.sid) ? await staffNoFor(b.sid, t.id) : t.staff_no} WHERE id = ${t.id}`;
+    await audit(me.username, 'Edited user', `${t.username} · ${level}${f ? ' · ' + f.join(', ') : ''}${b.on === false ? ' · disabled' : ''}`);
     return { ok: true };
   },
   async userReset(me, b) {

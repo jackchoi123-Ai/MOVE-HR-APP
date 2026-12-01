@@ -178,3 +178,17 @@ DROP INDEX IF EXISTS staff_mit_seq;
 CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_seq2 ON staff ((substring(staff_no from '^MIT-[CMBIT]([0-9]+)$'))) WHERE staff_no ~ '^MIT-[CMBIT][0-9]+$';
 ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_source_check;
 ALTER TABLE staff ADD CONSTRAINT staff_source_check CHECK (source IN ('manual', 'accounting', 'sales', 'production', 'aftersales'));
+
+-- ---------- HR user levels and per-user functions; freelance staff numbers (migration 003) ----------
+-- Levels: MA · HOD · MANAGER · SUPERVISOR · EXECUTIVE · ASSISTANT · INTERN. A HOD creates users below HOD and chooses
+-- their functions (funcs; NULL = the level's defaults in lib/perms.js). Every HR user is a registered staff member (staff_no).
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+UPDATE users SET role = 'EXECUTIVE' WHERE role = 'EXEC';
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('MA', 'HOD', 'MANAGER', 'SUPERVISOR', 'EXECUTIVE', 'ASSISTANT', 'INTERN'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS funcs text[];
+ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_no text;
+CREATE UNIQUE INDEX IF NOT EXISTS users_staff_no ON users (staff_no) WHERE staff_no IS NOT NULL;
+-- Freelance: MIT-F0001 … on its own running number, outside the company sequence and headcount
+ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_emp_type_check;
+ALTER TABLE staff ADD CONSTRAINT staff_emp_type_check CHECK (emp_type IN ('perm', 'contract', 'part', 'intern', 'freelance'));
+CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_free ON staff ((substring(staff_no from '^MIT-F([0-9]+)$'))) WHERE staff_no ~ '^MIT-F[0-9]+$';

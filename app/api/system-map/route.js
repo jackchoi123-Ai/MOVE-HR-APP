@@ -11,8 +11,9 @@ export async function GET(req) {
   if (!key || req.headers.get('x-system-key') !== key) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const [users, staff, src, lv, att, run, last, locked] = await Promise.all([
     sql`SELECT role, active, count(*)::int AS c FROM users GROUP BY role, active`,
-    sql`SELECT count(*) FILTER (WHERE status <> 'resigned')::int AS active, count(*) FILTER (WHERE status = 'probation')::int AS probation,
-          count(*) FILTER (WHERE status <> 'resigned' AND basic = 0)::int AS nosalary FROM staff`,
+    sql`SELECT count(*) FILTER (WHERE status <> 'resigned' AND staff_no !~ '^MIT-F')::int AS active, count(*) FILTER (WHERE status = 'probation' AND staff_no !~ '^MIT-F')::int AS probation,
+          count(*) FILTER (WHERE status <> 'resigned' AND staff_no ~ '^MIT-F')::int AS freelance,
+          count(*) FILTER (WHERE status <> 'resigned' AND basic = 0 AND staff_no !~ '^MIT-[FT]')::int AS nosalary FROM staff`,
     sql`SELECT source, count(*)::int AS c FROM staff WHERE status <> 'resigned' GROUP BY source`,
     sql`SELECT count(*) FILTER (WHERE status = 'pending')::int AS pending,
           count(*) FILTER (WHERE status = 'approved' AND (now() AT TIME ZONE 'Asia/Kuala_Lumpur')::date BETWEEN from_date AND to_date)::int AS today FROM leaves`,
@@ -36,7 +37,7 @@ export async function GET(req) {
     users: { total, active, roles },
     modules: [
       { key: 'staff', zh: '员工档案', en: 'Staff records', stats: [
-        { zh: '在职', en: 'Active', v: s.active }, { zh: '试用期', en: 'Probation', v: s.probation },
+        { zh: '在职', en: 'Active', v: s.active }, { zh: '试用期', en: 'Probation', v: s.probation }, { zh: '自由职业（不计入）', en: 'Freelance (not counted)', v: s.freelance },
         { zh: '未设底薪', en: 'No salary set', v: s.nosalary, warn: s.nosalary > 0 } ] },
       { key: 'leave', zh: '请假', en: 'Leave', stats: [
         { zh: '待批', en: 'Pending', v: l.pending, warn: l.pending > 0 }, { zh: '今日请假', en: 'On leave today', v: l.today } ] },

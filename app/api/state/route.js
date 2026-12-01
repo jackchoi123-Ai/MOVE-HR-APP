@@ -1,6 +1,6 @@
 import { sql } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
-import { can, canManage } from '@/lib/perms';
+import { can, canManage, permsOf, FUNCS, DEFAULTS, LEVELS } from '@/lib/perms';
 import { linked, APPS } from '@/lib/links';
 import { dd, ts, n, staffOut } from '@/lib/fmt';
 
@@ -16,11 +16,12 @@ export async function GET() {
     sql`SELECT * FROM holidays ORDER BY hdate`,
     sql`SELECT r.*, (SELECT count(*)::int FROM payslips p WHERE p.run_id = r.id) AS slips, (SELECT coalesce(sum(net), 0) FROM payslips p WHERE p.run_id = r.id) AS net
         FROM payroll_runs r ORDER BY month DESC LIMIT 60`,
-    sql`SELECT username, name, role, position, reports_to, phone, email, active, created_by FROM users ORDER BY id`,
+    sql`SELECT username, name, role, position, reports_to, phone, email, active, created_by, funcs, staff_no FROM users ORDER BY id`,
     can(me, 'audit') ? sql`SELECT * FROM audit ORDER BY id DESC LIMIT 300` : [],
   ]);
   const S = Object.fromEntries(settings.map(s => [s.key, s.value]));
   return Response.json({
+    roles: { levels: LEVELS, funcs: FUNCS, defaults: DEFAULTS },
     me: { u: me.username, name: me.name, role: me.role, position: me.position, perms: me.perms, mustChange: me.must_change },
     linked: linked(), apps: APPS.map(a => a.key),
     company: S.company || {}, work: S.work || {},
@@ -30,7 +31,8 @@ export async function GET() {
     holidays: holidays.map(h => ({ date: dd(h.hdate), name: h.name })),
     runs: runs.map(r => ({ id: r.id, month: r.month, status: r.status, by: r.created_by, lockedBy: r.locked_by, lockedAt: ts(r.locked_at), slips: r.slips, net: n(r.net) })),
     users: can(me, 'users') ? users.filter(u => me.role === 'MA' || u.reports_to === me.username || u.username === me.username).map(u => ({
-      u: u.username, name: u.name, role: u.role, position: u.position, to: u.reports_to, phone: u.phone, email: u.email, on: u.active, by: u.created_by, mine: canManage(me, u) })) : [],
+      u: u.username, name: u.name, role: u.role, position: u.position, to: u.reports_to, phone: u.phone, email: u.email, on: u.active, by: u.created_by,
+      sid: u.staff_no, funcs: u.role === 'MA' ? null : permsOf(u), custom: Array.isArray(u.funcs), mine: canManage(me, u) })) : [],
     names: Object.fromEntries(users.map(u => [u.username, u.name])),
     audit: audit.map(a => ({ at: ts(a.at), who: a.who, action: a.action, detail: a.detail })),
   });

@@ -19,7 +19,13 @@ Only the HR department signs in. Staff do not log in — HR records their leave 
   Payslip print (A4), Excel, bank list.
 - **Users / Admin Panel**, **Settings** (company, working time, OT rates, rest days, public holidays), **Audit trail**.
 
-Permission levels (`lib/perms.js`): Master Admin · HR HOD · HR Executive.
+Levels (`lib/perms.js`): Master Admin · HOD · Manager · Supervisor · Executive · Assistant · Intern. Master Admin opens any level;
+a HOD sees **Users**, opens the levels below HOD and ticks each person's functions (staff records, salary & bank, record / approve
+leave, attendance, prepare / lock payroll, settings, audit, sync). Levels below HOD do not see Users. Every HR login needs a Staff ID
+registered in Staff records.
+
+Staff IDs: `MIT-<C|M|B|I|T><running no.>` on one company-wide sequence; freelancers get `MIT-F0001 …` on their own sequence,
+are left out of the headcount and are not paid through payroll.
 
 ## Links to the other MOVE apps
 
