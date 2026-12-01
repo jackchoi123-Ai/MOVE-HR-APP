@@ -25,7 +25,8 @@ export async function GET() {
     me: { u: me.username, name: me.name, role: me.role, position: me.position, perms: me.perms, mustChange: me.must_change },
     linked: linked(), apps: APPS.map(a => a.key),
     company: S.company || {}, work: S.work || {},
-    staff: staff.map(s => staffOut(s, true)),
+    // salary and bank details only go to people with a payroll function
+    staff: staff.map(s => { const o = staffOut(s, true); if (!can(me, 'pay_edit') && !can(me, 'pay')) { o.basic = null; o.allowance = null; o.acc = null; o.bank = null; } return o; }),
     leaves: leaves.map(l => ({ id: l.id, sid: l.staff_id, type: l.type, from: dd(l.from_date), to: dd(l.to_date), days: n(l.days), reason: l.reason,
       status: l.status, by: l.created_by, decidedBy: l.decided_by, decidedAt: ts(l.decided_at), at: ts(l.created_at) })),
     holidays: holidays.map(h => ({ date: dd(h.hdate), name: h.name })),
