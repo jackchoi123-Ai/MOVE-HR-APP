@@ -192,7 +192,7 @@ function vDash(){
   const ol=D.leaves.filter(l=>l.status==='approved'&&l.from<=t&&l.to>=t),pend=D.leaves.filter(l=>l.status==='pending');
   const up=D.leaves.filter(l=>l.status==='approved'&&l.from>t&&l.from<=addD(t,14)).sort((a,b)=>a.from.localeCompare(b.from));
   const run=D.runs[0];
-  const todo=act.map(s=>({s,m:[!(s.basic>0)&&T('noSalary'),!s.ic&&T('noIc'),!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
+  const pv=can('pay')||can('pay_edit'),todo=act.map(s=>({s,m:[pv&&!/^MIT-T/.test(s.no||'')&&!(s.basic>0)&&T('noSalary'),!s.ic&&T('noIc'),pv&&!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
   const prob=act.filter(s=>s.status==='probation'&&s.confirm&&s.confirm<=addD(t,30));
   view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b>${nFree?`<span>+ ${nFree} ${T('k_freelance')}</span>`:''}</div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
   <div class="kpi"><span>${T('k_pending')}</span><b>${pend.length}</b></div><div class="kpi"><span>${T('k_payroll')}</span><b>${run?`RM ${fmt(run.net)}`:'—'}</b>${run?`<span>${run.month} · ${T('st_'+run.status)}</span>`:''}</div></div>
