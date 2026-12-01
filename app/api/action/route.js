@@ -292,12 +292,13 @@ const A = {
       ON CONFLICT (month) DO UPDATE SET month = EXCLUDED.month RETURNING id, status`)[0];
     if (run.status === 'locked') throw new Err('payroll_locked');
     const staff = await sql`SELECT * FROM staff WHERE (join_date IS NULL OR join_date <= ${end}::date)
-      AND (end_date IS NULL OR end_date >= ${start}::date) AND (status <> 'resigned' OR end_date >= ${start}::date)
-      AND staff_no !~ '^MIT-F' ORDER BY staff_no`;  // freelancers are paid on their own invoices, not through payroll
+      AND (end_date IS NULL OR end_date >= ${start}::date) AND (status <> 'resigned' OR end_date >= ${start}::date) ORDER BY staff_no`;
     const old = Object.fromEntries((await sql`SELECT staff_id, inputs, note FROM payslips WHERE run_id = ${run.id}`).map(p => [p.staff_id, p]));
     const missing = [], qs = [], keep = [];
     for (const s of staff) {
-      if (!(Number(s.basic) > 0)) { missing.push(s.staff_no); continue; }
+      // freelancers are always listed (fee entered per month); staff need a basic salary (T = commission-only may have none)
+      const free = /^MIT-F/.test(s.staff_no);
+      if (!free && !/^MIT-T/.test(s.staff_no) && !(Number(s.basic) > 0)) { missing.push(s.staff_no); continue; }
       const c = await slipFor(s, m, old[s.id]?.inputs?.items, W);
       qs.push(sql.query(UPSERT, slipVals(run.id, s, c, old[s.id]?.note)));
       keep.push(s.id);

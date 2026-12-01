@@ -5,7 +5,7 @@ import { dd } from '@/lib/fmt';
 // Read-only payroll summary for the MOVE Accounting System (locked runs only — no names, IC or bank details).
 // Auth: header x-link-key must equal HR_LINK_KEY.
 //   GET /api/payroll-feed              locked months with totals
-//   GET /api/payroll-feed?month=YYYY-MM totals and per-department split for one locked month, ready for a salary journal
+//   GET /api/payroll-feed?month=YYYY-MM staff totals, per-department split and freelance fees for one locked month, ready for a salary journal
 export const dynamic = 'force-dynamic';
 function keyOk(req) {
   const want = process.env.HR_LINK_KEY || '', got = req.headers.get('x-link-key') || '';
@@ -26,10 +26,12 @@ export async function GET(req) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return Response.json({ error: 'month' }, { status: 400 });
   const run = (await sql`SELECT id, status FROM payroll_runs WHERE month = ${m}`)[0];
   if (!run || run.status !== 'locked') return Response.json({ error: 'not_locked' }, { status: 404 });
-  const [tot, byDept] = await Promise.all([
-    sql.query(`SELECT ${T} FROM payslips WHERE run_id = $1`, [run.id]),
-    sql.query(`SELECT snap->>'dept' AS dept, ${T} FROM payslips WHERE run_id = $1 GROUP BY 1 ORDER BY 1`, [run.id]),
+  // staff (salaries with EPF / SOCSO / EIS / PCB) and freelancers (fees, nothing deducted) are reported apart
+  const [tot, byDept, free] = await Promise.all([
+    sql.query(`SELECT ${T} FROM payslips WHERE run_id = $1 AND snap->>'no' !~ '^MIT-F'`, [run.id]),
+    sql.query(`SELECT snap->>'dept' AS dept, ${T} FROM payslips WHERE run_id = $1 AND snap->>'no' !~ '^MIT-F' GROUP BY 1 ORDER BY 1`, [run.id]),
+    sql.query(`SELECT ${T} FROM payslips WHERE run_id = $1 AND snap->>'no' ~ '^MIT-F'`, [run.id]),
   ]);
   // employer cost = gross + employer EPF / SOCSO / EIS; payable to staff = net; payable to agencies = EE + ER contributions + PCB
-  return Response.json({ system: 'MOVE HR', month: m, totals: num(tot[0]), departments: byDept.map(num) });
+  return Response.json({ system: 'MOVE HR', month: m, totals: num(tot[0]), departments: byDept.map(num), freelance: num(free[0]) });
 }

@@ -25,7 +25,7 @@ leave, attendance, prepare / lock payroll, settings, audit, sync). Levels below 
 registered in Staff records.
 
 Staff IDs: `MIT-<C|M|B|I|T><running no.>` on one company-wide sequence; freelancers get `MIT-F0001 …` on their own sequence,
-are left out of the headcount and are not paid through payroll.
+are left out of the headcount and are paid through payroll with nothing deducted (no EPF, SOCSO, EIS or PCB).
 
 ## Links to the other MOVE apps
 
