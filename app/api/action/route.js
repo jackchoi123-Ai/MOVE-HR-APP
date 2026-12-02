@@ -3,7 +3,7 @@ import { sql } from '@/lib/db';
 import { currentUser } from '@/lib/auth';
 import { can, canManage, below, LEVELS, FUNCS } from '@/lib/perms';
 import { computeSlip } from '@/lib/payroll';
-import { APPS, staffFeed, assignStaffNos } from '@/lib/links';
+import { APPS, staffFeed, pushStaff, profileOf, assignStaffNos } from '@/lib/links';
 import { KINDS, MIT_RE, withNextStaffNo, withKind, staffForAccount } from '@/lib/staffno';
 import { dd } from '@/lib/fmt';
 
@@ -162,7 +162,9 @@ const A = {
       if (s.status !== v.status) ch.push(`${s.status} → ${v.status}`);
       if ((s.nickname || '') !== v.nickname) ch.push(`nickname ${s.nickname || '—'} → ${v.nickname}`);
       await audit(me.username, 'Edited staff', `${s.staff_no} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ''}`);
-      return { ok: true, id: s.id };
+      // HR is the source: send the updated details to this person's accounts in the other MOVE apps
+      const pushed = await pushStaff(sql, (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0]);
+      return { ok: true, id: s.id, pushed };
     }
     let no = str(b.no, 20).toUpperCase();
     if (no && !/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(no)) throw new Err('t_nofmt');
@@ -188,6 +190,15 @@ const A = {
   // Pull staff accounts from the other MOVE apps and link each to the person registered here (by the staff no. the app holds).
   // People are registered in HR first, so an account HR cannot match is only reported, never added.
   // Name, job title, phone and email come from the app the person was first synced from; HR's own fields are left alone.
+  // "Sync to other MOVE apps" on one person: push their HR details to every account they have
+  async staffPush(me, b) {
+    need(me, 'staff');
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
+    if (!s) throw new Err('t_stale');
+    const pushed = await pushStaff(sql, s);
+    await audit(me.username, 'Sent staff details to other apps', `${s.staff_no} · ${pushed.map(p => `${p.app}: ${p.ok ? 'ok' : p.error}`).join(' · ') || 'no accounts'}`);
+    return { ok: true, pushed };
+  },
   async staffSync(me) {
     need(me, 'sync');
     const out = [];
@@ -208,13 +219,22 @@ const A = {
           ext_active = ${on}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now()
           WHERE id = ${s.id}`;
         upd++;
-        if (app.assign && MIT_RE.test(s.staff_no) && (sid !== s.staff_no || (p.nickname || '') !== (s.nickname || ''))) assign.push({ username: user, staffId: s.staff_no, nickname: s.nickname || null });
+        if (app.assign && MIT_RE.test(s.staff_no)) assign.push({ username: user, ...profileOf((await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0]) });
       }
       let sent = 0, assignErr = null;
       if (assign.length) {
         try { sent = (await assignStaffNos(app, assign)).updated ?? assign.length; } catch (e) { assignErr = String(e.message || e); }
       }
       out.push({ app: app.key, add: 0, upd, unreg, sent, ...(assignErr ? { assignErr } : {}) });
+    }
+    // the Management App is not pulled, but its linked accounts get the HR details too
+    const mApp = APPS.find(a => a.key === 'management');
+    const mAcc = await sql`SELECT a.username, s.* FROM staff_accounts a JOIN staff s ON s.id = a.staff_id WHERE a.app = 'management'`;
+    if (mApp && mAcc.length) {
+      try {
+        const r = await assignStaffNos({ ...mApp, url: mApp.url, assignPath: '/api/hr-staff' }, mAcc.map(x => ({ username: x.username, ...profileOf(x) })));
+        out.push({ app: 'management', add: 0, upd: mAcc.length, unreg: [], sent: r.updated ?? mAcc.length });
+      } catch (e) { out.push({ app: 'management', add: 0, upd: 0, unreg: [], sent: 0, assignErr: String(e.message || e) }); }
     }
     await audit(me.username, 'Synced staff', out.map(o => o.error ? `${o.app}: ${o.error}` : `${o.app}: ${o.upd} linked${o.unreg.length ? ` · not registered in HR: ${o.unreg.join(', ')}` : ''}${o.sent ? ` · ${o.sent} numbers sent` : ''}${o.assignErr ? ` · numbers not sent (${o.assignErr})` : ''}`).join(' · '));
     return { ok: true, result: out };

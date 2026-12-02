@@ -3,7 +3,7 @@
 const I={
 en:{appName:'HR System',username:'Username',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password',disabledAcc:'This account is disabled',logout:'Sign out',myPw:'My password',oldPw:'Current password',newPw:'New password (min 6)',
 mustChangeT:'Please set your own password',mustChangeHint:'Your password was set by an administrator. Choose a new one to continue.',mustChange:'Please change your password first',
-save:'Save',total:'Total',fullName:'Full name (as on IC / passport)',nick:'Nickname (printed on quotations, invoices, reports)',noNick:'no nickname',t_nick:'Enter a nickname — it is what the other MOVE systems print on documents',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
+save:'Save',total:'Total',pushBtn:'Sync to other MOVE apps',pushHint:'Send this person\'s Staff ID, full name, nickname, job title, phone and email to their accounts in Sales, Production, Accounting, After Sales and the Management App',pushDone:'Sent to',pushNone:'This person has no accounts in the other MOVE apps yet',src_management:'Management App',src_aftersales:'After Sales',fullName:'Full name (as on IC / passport)',nick:'Nickname (printed on quotations, invoices, reports)',noNick:'no nickname',t_nick:'Enter a nickname — it is what the other MOVE systems print on documents',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
 t_dash:'Dashboard',t_staff:'Staff',t_leave:'Leave',t_att:'Attendance',t_pay:'Payroll',t_users:'Users',t_admin:'Admin Panel',t_set:'Settings',t_audit:'Audit trail',
 lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'Functions',fn_staff:'Staff records',fn_pay_edit:'Salary & bank details',fn_leave:'Record leave',fn_leave_ok:'Approve leave',fn_att:'Attendance',fn_pay:'Prepare payroll',fn_pay_lock:'Lock payroll',fn_settings:'Settings',fn_audit:'Audit trail',fn_sync:'Sync with other apps',fn_users:'Users',funcsHint:'Tick what this person can use. Changing the level fills in that level\'s usual set.',hodAll:'HOD has every function plus Users.',k_F:'F · Freelance (own numbering, not counted, paid without EPF / SOCSO / EIS / PCB)',ty_freelance:'Freelance',sidUser:'Staff ID (issued in Staff records) *',sidUserHint:'Every user must first be registered as staff here.',t_sidneed:'Enter the Staff ID — register the person in Staff records first',t_sidunknown:'This Staff ID is not registered in HR',t_sidresigned:'This person has resigned',t_sidused:'This Staff ID already has an HR login',k_freelance:'Freelance (not counted)',
 k_active:'Active staff',k_onleave:'On leave today',k_pending:'Leave waiting for approval',k_payroll:'Latest payroll (net)',k_probation:'On probation',
@@ -51,7 +51,7 @@ t_uformat:'Username: 3–40 letters, numbers, . _ @ -',t_uexists:'Username alrea
 t_reportsto:'Choose an HR HOD',t_hasteam:'This HOD still has active HR Executives — move or disable them first',session:'Session expired, please sign in again'},
 zh:{appName:'人事管理系统',username:'用户名',password:'密码',signIn:'登录',badLogin:'用户名或密码错误',disabledAcc:'这个账号已停用',logout:'退出',myPw:'我的密码',oldPw:'当前密码',newPw:'新密码（至少 6 位）',
 mustChangeT:'请设置你自己的密码',mustChangeHint:'你的密码是管理员设定的，请先换一个新密码再继续。',mustChange:'请先修改密码',
-save:'保存',total:'合计',fullName:'全名（与身份证 / 护照相同）',nick:'昵称（报价单、发票、报表上显示）',noNick:'没有昵称',t_nick:'请填写昵称 —— 其他 MOVE 系统的单据只会显示昵称',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
+save:'保存',total:'合计',pushBtn:'同步到其他 MOVE 系统',pushHint:'把这个人的 Staff ID、全名、昵称、职位、电话和电邮发送到他在销售、生产、会计、售后和管理 App 的账号',pushDone:'已发送到',pushNone:'这个人在其他 MOVE 系统还没有账号',src_management:'管理 App',src_aftersales:'售后系统',fullName:'全名（与身份证 / 护照相同）',nick:'昵称（报价单、发票、报表上显示）',noNick:'没有昵称',t_nick:'请填写昵称 —— 其他 MOVE 系统的单据只会显示昵称',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
 t_dash:'总览',t_staff:'员工档案',t_leave:'请假',t_att:'考勤',t_pay:'薪资',t_users:'用户',t_admin:'管理后台',t_set:'设置',t_audit:'审计记录',
 lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'功能',fn_staff:'员工档案',fn_pay_edit:'薪资与银行资料',fn_leave:'登记请假',fn_leave_ok:'批准请假',fn_att:'考勤',fn_pay:'起草薪资',fn_pay_lock:'锁定薪资',fn_settings:'设置',fn_audit:'审计记录',fn_sync:'与其他系统同步',fn_users:'用户',funcsHint:'勾选这个人可以使用的功能。换等级时会自动带出该等级的常用功能。',hodAll:'HOD 拥有全部功能和「用户」。',k_F:'F · 自由职业（独立编号，不计入统计，发薪不扣 EPF / SOCSO / EIS / PCB）',ty_freelance:'自由职业',sidUser:'Staff ID（在员工档案里发出）*',sidUserHint:'每个用户都必须先在这里登记为员工。',t_sidneed:'请填写 Staff ID —— 先在员工档案里登记这个人',t_sidunknown:'这个 Staff ID 没有在 HR 登记',t_sidresigned:'这个人已离职',t_sidused:'这个 Staff ID 已经有 HR 登录账号',k_freelance:'自由职业（不计入）',
 k_active:'在职员工',k_onleave:'今日请假',k_pending:'待批请假',k_payroll:'最近一期薪资（实发）',k_probation:'试用期',
@@ -204,6 +204,9 @@ function vDash(){
 
 /* ---------- staff ---------- */
 const srcLab=s=>T('src_'+s);
+// result of sending one person's HR details to their accounts in the other MOVE apps
+function pushToast(list,saved){if(!list||!list.length)return toast((saved?T('t_saved')+' · ':'')+T('pushNone'));
+  const bad=list.filter(p=>!p.ok);toast((saved?T('t_saved')+' · ':'')+T('pushDone')+': '+list.map(p=>(T('src_'+p.app)||p.app)+(p.ok?' ✓':' ✗')).join(' · '),bad.length>0)}
 function vStaff(){
   const q=st.q.toLowerCase();
   const list=D.staff.filter(s=>(!st.dept||s.dept===st.dept)&&(st.status==='all'||(st.status==='act'?s.status!=='resigned':s.status===st.status))&&(!q||(s.name+' '+(s.nick||'')+' '+s.no+' '+(s.pos||'')).toLowerCase().includes(q)));
@@ -244,12 +247,13 @@ function staffForm(id){
   ${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
   <div style="margin-top:14px"><label for="fnotes">${T('notes')}</label><textarea id="fnotes">${esc(s.notes||'')}</textarea></div>
   ${id?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
-  <div class="foot"><button class="ghost" data-x>${T('close')}</button>${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
+  <div class="foot"><button class="ghost" data-x>${T('close')}</button>${id&&!ro?`<button class="ghost" id="fpush" title="${esc(T('pushHint'))}">↻ ${T('pushBtn')}</button>`:''}${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
   if(ro)return;
+  if($('fpush'))$('fpush').onclick=async e=>{e.target.disabled=true;const r=await api('staffPush',{id});e.target.disabled=false;if(r)pushToast(r.pushed)};
   $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
     join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),basic:v('fbasic'),allowance:v('fallow'),bank:v('fbank'),acc:v('facc'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
-    if(r){M.classList.remove('on');toast(T('t_saved'));load()}};
+    if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
 }
 
 /* ---------- leave ---------- */
