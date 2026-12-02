@@ -11,12 +11,12 @@
       save: 'Save', cancel: 'Cancel', del: 'Delete', delAsk: 'Press again to delete', up: 'Move up', down: 'Move down', tEn: 'Title (English)', tZh: 'Title (中文)',
       bEn: 'Steps (English)', bZh: 'Steps (中文)', fmt: 'Format: “## Heading”, “1. Step”, “- Point”, “> Tip”, **bold**. A blank line starts a new paragraph.',
       none: 'No sections match.', empty: 'Nothing written yet.', loading: 'Loading…', err: 'Could not load the guide — please try again.', saved: 'Saved',
-      editNote: 'You can edit this guide (Master Admin / HOD).', by: 'Last edited by {u} · {t}', fail: 'Could not save — please try again.', need: 'Enter a title' },
+      editNote: 'You can edit this guide (Master Admin / HOD).', toc: 'Contents', hide: 'Hide contents', show: 'Show contents', by: 'Last edited by {u} · {t}', fail: 'Could not save — please try again.', need: 'Enter a title' },
     zh: { btn: '使用指南', title: '使用指南 · SOP', search: '搜索指南…', close: '关闭', print: '打印', edit: '编辑', add: '＋ 新增章节',
       save: '保存', cancel: '取消', del: '删除', delAsk: '再按一次删除', up: '上移', down: '下移', tEn: '标题（English）', tZh: '标题（中文）',
       bEn: '步骤（English）', bZh: '步骤（中文）', fmt: '格式：“## 小标题”、“1. 步骤”、“- 要点”、“> 提示”、**粗体**。空一行开始新段落。',
       none: '没有符合的章节。', empty: '还没有内容。', loading: '加载中…', err: '指南加载失败，请再试。', saved: '已保存',
-      editNote: '你可以编辑这份指南（Master Admin / HOD）。', by: '最后修改：{u} · {t}', fail: '保存失败，请再试。', need: '请填写标题' },
+      editNote: '你可以编辑这份指南（Master Admin / HOD）。', toc: '目录', hide: '收起目录', show: '展开目录', by: '最后修改：{u} · {t}', fail: '保存失败，请再试。', need: '请填写标题' },
   };
   const w = (k, v) => { let s = W[L()][k] || W.en[k]; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,14 +41,20 @@
 
   const css = `#gdBox{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);color:var(--ink,#111);overflow:auto;font:15px/1.6 Inter,"Noto Sans SC",system-ui,sans-serif}
 #gdBox[hidden]{display:none}
-#gdBox.inline{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}#gdBox.inline .gd-top{position:static;background:transparent;padding:0 0 12px}#gdBox.inline [data-g=close]{display:none}#gdBox.inline .gd-wrap{padding:16px 0 40px}#gdBox.inline .gd-toc{top:16px}
+#gdBox.inline{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}#gdBox.inline .gd-top{position:static;background:transparent;padding:0 0 12px}#gdBox.inline [data-g=close]{display:none}#gdBox.inline .gd-wrap{min-height:0}#gdBox.inline .gd-side{top:16px;height:auto;max-height:calc(100vh - 32px)}#gdBox.inline .gd-main{padding:16px 0 40px 28px}
 .gd-top{position:sticky;top:0;z-index:2;background:var(--bg,#fff);border-bottom:1px solid var(--line,#ddd);padding:12px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .gd-top h2{margin:0;font-size:20px;flex:1 1 200px;letter-spacing:-.01em}
 .gd-top input{flex:1 1 220px;max-width:360px;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit}
 .gd-b{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:14px}
 .gd-b.pri{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}.gd-b.sm{min-height:32px;padding:3px 10px;font-size:13px}.gd-b.bad{color:var(--bad,#c0392b);border-color:currentColor}
-.gd-wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:22px max(4vw,16px) 60px}
-.gd-toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 100px);overflow:auto}
+.gd-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 65px);transition:grid-template-columns .2s ease}
+.gd-wrap.col{grid-template-columns:52px minmax(0,1fr)}
+.gd-side{position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);overflow:auto;border-right:1px solid var(--line,#e5e5e5);padding:12px 10px 20px;box-sizing:border-box}
+.gd-tog{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--mut,#666);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}
+.gd-tog:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}.gd-tog i{font-style:normal;font-size:16px;line-height:1;width:20px;text-align:center;flex:none}
+.gd-wrap.col .gd-tog span,.gd-wrap.col .gd-toc{display:none}
+.gd-toc{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.gd-main{min-width:0;width:100%;max-width:960px;box-sizing:border-box;padding:22px max(3vw,24px) 60px}
 .gd-toc a{color:var(--mut,#666);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}.gd-toc a:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}
 .gd-sec{border-bottom:1px solid var(--line,#e5e5e5);padding:6px 0 22px;margin-bottom:18px;scroll-margin-top:80px}
 .gd-sec h3{font-size:19px;margin:10px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.gd-sec h3 .n{color:var(--mut,#888);font-weight:500;font-size:15px}
@@ -59,8 +65,8 @@
 .gd-form input,.gd-form textarea{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit;width:100%}
 .gd-form textarea{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.5}
 .gd-note{color:var(--mut,#777);font-size:13px;margin:0 0 14px}
-@media(max-width:760px){.gd-wrap{grid-template-columns:minmax(0,1fr)}.gd-toc{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}.gd-form{grid-template-columns:minmax(0,1fr)}}
-@media print{body:not(:has(#gdBox.inline))>*:not(#gdBox){display:none!important}body:has(#gdBox.inline) *{visibility:hidden}#gdBox.inline,#gdBox.inline *{visibility:visible}#gdBox.inline{position:absolute;left:0;top:0;width:100%}#gdBox{position:static;overflow:visible}.gd-top,.gd-toc,.gd-acts,.gd-note{display:none!important}.gd-wrap{display:block;padding:0}.gd-sec{break-inside:avoid-page}}`;
+@media(max-width:760px){.gd-wrap,.gd-wrap.col{grid-template-columns:minmax(0,1fr);min-height:0}.gd-side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line,#e5e5e5)}.gd-wrap.col .gd-tog span{display:inline}.gd-main{padding:16px}#gdBox.inline .gd-main{padding:16px 0 40px}.gd-form{grid-template-columns:minmax(0,1fr)}}
+@media print{body:not(:has(#gdBox.inline))>*:not(#gdBox){display:none!important}body:has(#gdBox.inline) *{visibility:hidden}#gdBox.inline,#gdBox.inline *{visibility:visible}#gdBox.inline{position:absolute;left:0;top:0;width:100%}#gdBox{position:static;overflow:visible}.gd-top,.gd-side,.gd-acts,.gd-note{display:none!important}.gd-wrap{display:block;padding:0;min-height:0}.gd-main{max-width:none;padding:0}.gd-sec{break-inside:avoid-page}}`;
 
   let S = null, editing = null, q = '';
   const box = document.createElement('div'); box.id = 'gdBox'; box.hidden = true;
@@ -81,6 +87,7 @@
     box.querySelector('input').placeholder = w('search');
     box.querySelector('[data-g=print]').textContent = w('print');
     box.querySelector('[data-g=close]').textContent = '✕ ' + w('close');
+    paintTog();
     const ql = q.toLowerCase();
     const list = S.sections.filter(s => !ql || [s.title_en, s.title_zh, s.body_en, s.body_zh].join(' ').toLowerCase().includes(ql));
     box.querySelector('.gd-toc').innerHTML = list.map((s, i) => `<a href="#gd-${s.id}" data-gj="${s.id}">${i + 1}. ${esc(T(s))}</a>`).join('');
@@ -99,6 +106,13 @@
     <p class="gd-note">${w('fmt')}</p><div class="gd-acts" style="margin:0"><button class="gd-b pri" data-gs="${s.id}">${w('save')}</button><button class="gd-b" data-gc>${w('cancel')}</button>
     ${s.id !== 'new' ? `<button class="gd-b bad" data-gx="${s.id}">${w('del')}</button>` : ''}</div></section>`;
 
+  // section list on the left: click to collapse / expand (remembered per browser)
+  const getCol = () => { try { return localStorage.getItem('gdTocCol') === '1'; } catch (e) { return false; } };
+  function paintTog() {
+    const c = box.querySelector('.gd-wrap').classList.contains('col'), t = box.querySelector('.gd-tog');
+    t.innerHTML = `<i aria-hidden="true">${c ? '»' : '«'}</i><span>${w(c ? 'show' : 'hide')}</span>`;
+    t.title = w(c ? 'show' : 'hide'); t.setAttribute('aria-expanded', String(!c));
+  }
   async function post(body) {
     const r = await fetch(API(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -110,6 +124,7 @@
   box.addEventListener('click', async e => {
     const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
     if (d.gj) { e.preventDefault(); box.querySelector('#gd-' + d.gj)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (d.g === 'toc') { const c = box.querySelector('.gd-wrap').classList.toggle('col'); try { localStorage.setItem('gdTocCol', c ? '1' : '0'); } catch (x) {} paintTog(); return; }
     if (d.g === 'close') return close();
     if (d.g === 'print') return window.print();
     if (d.ge) { editing = +d.ge; draw(); return; }
@@ -133,7 +148,8 @@
   function mount() {
     document.head.appendChild(st);
     box.innerHTML = `<div class="gd-top"><h2></h2><input type="search"><button class="gd-b" data-g="print"></button><button class="gd-b pri" data-g="close"></button></div>
-      <div class="gd-wrap"><div class="gd-toc" role="navigation"></div><div class="gd-main"></div></div>`;
+      <div class="gd-wrap${getCol() ? ' col' : ''}"><aside class="gd-side"><button type="button" class="gd-tog" data-g="toc"></button><nav class="gd-toc"></nav></aside><div class="gd-main"></div></div>`;
+    paintTog();
     box.querySelector('input').addEventListener('input', e => { q = e.target.value; draw(); });
     const inline = () => { const h = host(); if (h && !h.contains(box)) { box.classList.add('inline'); h.appendChild(box); box.hidden = false; editing = null; load(); } };
     if (host()) { inline(); new MutationObserver(inline).observe(document.body, { childList: true, subtree: true }); return; }
