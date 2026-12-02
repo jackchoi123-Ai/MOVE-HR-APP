@@ -203,7 +203,7 @@ const activeOn=(s,d)=>(!s.join||s.join<=d)&&(!s.end||s.end>=d)&&(s.status!=='res
 /* ---------- dashboard ---------- */
 const lst=l=>pill(l.status==='approved'?'posted':l.status==='pending'?'draft':l.status==='rejected'?'overdue':'void',T('lst_'+l.status));
 function leaveRows(list,acts){return `<table class="stack"><thead><tr><th>${T('name')}</th><th>${T('type')}</th><th>${T('from')}</th><th>${T('to')}</th><th class="n">${T('days')}</th><th>${T('reason')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>${list.map(l=>{const s=staffOf(l.sid);
-  return `<tr><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td><td>${T('lt_'+l.type)}</td><td>${l.from}</td><td>${l.to}</td><td class="n">${l.days}</td><td>${esc(l.reason)}</td><td>${lst(l)}<div class="hint">${esc(uname(l.decidedBy||l.by))}</div></td>
+  return `<tr><td class="k"><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td><td class="k">${T('lt_'+l.type)}</td><td class="k">${l.from}</td><td>${l.to}</td><td class="n">${l.days}</td><td>${esc(l.reason)}</td><td class="k">${lst(l)}<div class="hint">${esc(uname(l.decidedBy||l.by))}</div></td>
   <td><div class="acts">${acts&&l.status==='pending'&&can('leave_ok')?`<button class="sm" data-lok="${l.id}">${T('approve')}</button><button class="sm ghost" data-lno="${l.id}">${T('reject')}</button>`:''}
   ${acts&&(l.status==='approved'?can('leave_ok'):l.status==='pending'&&(l.by===me.u||can('leave_ok')))?`<button class="sm ghost" data-lcx="${l.id}">${T('cancelL')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table>`}
 function vDash(){
@@ -236,8 +236,8 @@ function vStaff(){
   <div><select id="stdept"><option value="">${T('all')} · ${T('dept')}</option>${opts(DEPTS,st.dept)}</select></div>
   <div><select id="ststat">${opts(['act','probation','active','resigned','all'],st.status,x=>x==='act'?T('st_active')+' + '+T('st_probation'):x==='all'?T('all'):T('st_'+x))}</select></div></div>
   ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
-  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:`<div class="flag">${T('noNick')}</div>`}</td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
-  <td>${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
+  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code k">${esc(s.no)}</td><td class="k"><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:`<div class="flag">${T('noNick')}</div>`}</td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
+  <td class="k">${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
   <td><div class="acts"><button class="sm ghost" data-stv="${s.id}">${T('view')}</button>${boss()?`<button class="sm ghost" data-ste="${s.id}">${T('edit')}</button><button class="sm danger" data-std="${s.id}">${T('del')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:empty()}`);
   $('stAdd').onclick=()=>staffForm();
   $('stXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','EPF','SOCSO','Tax'],
@@ -308,8 +308,8 @@ function staffView(id){const s=D.staff.find(x=>x.id===id);if(!s)return;
 /* ---------- new staff registrations ---------- */
 const regPill=r=>pill(r.reg==='submitted'?'draft':r.reg==='rejected'?'overdue':'void',T('rg_'+r.reg));
 function regRows(list){return `<table class="stack"><thead><tr><th>${T('name')}</th><th>${T('dept')}</th><th>${T('kind')}</th><th>${T('regBy')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>${list.map(r=>`<tr>
-  <td><b>${esc(r.name)}</b>${r.nick?`<div class="hint">${esc(r.nick)}</div>`:''}</td><td>${esc(r.dept)}</td><td>${r.kind?T('k_'+r.kind):'—'}</td><td>${esc(uname(r.by))}${r.subAt?`<div class="hint">${T('regSent')} ${esc(r.subAt)}</div>`:''}</td>
-  <td>${regPill(r)}${r.reg==='rejected'&&r.note?`<div class="flag">${esc(r.note)}</div>`:''}</td>
+  <td class="k"><b>${esc(r.name)}</b>${r.nick?`<div class="hint">${esc(r.nick)}</div>`:''}</td><td>${esc(r.dept)}</td><td>${r.kind?T('k_'+r.kind):'—'}</td><td>${esc(uname(r.by))}${r.subAt?`<div class="hint">${T('regSent')} ${esc(r.subAt)}</div>`:''}</td>
+  <td class="k">${regPill(r)}${r.reg==='rejected'&&r.note?`<div class="flag">${esc(r.note)}</div>`:''}</td>
   <td><div class="acts"><button class="sm ghost" data-ropen="${r.id}">${T('open')}</button>${r.reg==='submitted'&&boss()?`<button class="sm" data-rok="${r.id}">${T('approve')}</button><button class="sm ghost" data-rno="${r.id}">${T('reject')}</button>`:''}
   ${r.reg!=='submitted'&&(boss()||r.by===me.u)?`<button class="sm ghost" data-rdel="${r.id}">${T('discard')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
 function vReg(){const list=D.regs||[];
@@ -325,8 +325,8 @@ function vPList(){const pe=can('pay_edit'),q=st.q.toLowerCase();
   view(`<div class="phead"><h2>${T('s_plist')} · ${list.length}</h2><div class="acts"><button class="ghost" id="plXl">${T('excel')}</button></div></div>
   <p class="hint" style="margin-bottom:12px">${T('plistHint')}${pe?'':' '+T('noPayEdit')}</p>
   <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div></div>
-  ${list.length?`<div class="scroll"><table><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th class="n">${T('basic')}</th><th class="n">${T('allowance')}</th><th>${T('bank')}</th><th>${T('acc')}</th><th>${T('epf')}</th><th>${T('socso')}</th><th>${T('tax')}</th><th></th></tr></thead><tbody>
-  ${list.map(s=>`<tr><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:''}</td><td>${esc(s.dept)}</td><td class="n">${s.basic>0||/^MIT-[FT]/.test(s.no)?fmt(s.basic):`<span class="flag">${T('noSalary')}</span>`}</td><td class="n">${fmt(s.allowance)}</td>
+  ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th class="n">${T('basic')}</th><th class="n">${T('allowance')}</th><th>${T('bank')}</th><th>${T('acc')}</th><th>${T('epf')}</th><th>${T('socso')}</th><th>${T('tax')}</th><th></th></tr></thead><tbody>
+  ${list.map(s=>`<tr><td class="code k">${esc(s.no)}</td><td class="k"><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:''}</td><td>${esc(s.dept)}</td><td class="n k">${s.basic>0||/^MIT-[FT]/.test(s.no)?fmt(s.basic):`<span class="flag">${T('noSalary')}</span>`}</td><td class="n">${fmt(s.allowance)}</td>
   <td>${esc(s.bank)}</td><td class="code">${esc(s.acc)}</td><td>${esc(s.epf)}</td><td>${esc(s.socso)}</td><td>${esc(s.tax)}</td><td>${pe?`<button class="sm ghost" data-ppay="${s.id}">${T('edit')}</button>`:''}</td></tr>`).join('')}
   <tr class="tot"><td colspan="3">${T('total')} · ${list.length}</td><td class="n">${fmt(tb)}</td><td class="n">${fmt(ta)}</td><td colspan="6"></td></tr></tbody></table></div>`:empty()}`);
   $('plXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax'],...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax])],'MOVE payroll staff list '+today())}
@@ -350,7 +350,7 @@ function vBal(){
   const y=st.lyear,list=D.staff.filter(s=>activeOn(s,y+'-12-31')||activeOn(s,y+'-01-01'));
   const years=[...new Set([today().slice(0,4),...D.leaves.map(l=>l.from.slice(0,4))])].sort().reverse();
   view(`<div class="phead"><h2>${T('s_bal')} ${y}</h2><div class="acts"><select id="lyear" style="width:auto">${opts(years,y)}</select><button class="ghost" id="balXl">${T('excel')}</button></div></div>
-  <div class="scroll"><table><thead><tr><th>${T('name')}</th>${['AL','SL','HL'].map(k=>`<th class="n">${T('lt_'+k)} ${T('left')}</th>`).join('')}<th class="n">${T('lt_UL')}</th><th class="n">${T('lt_ML')}/${T('lt_PL')}</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>${T('name')}</th>${['AL','SL','HL'].map(k=>`<th class="n">${T('lt_'+k)} ${T('left')}</th>`).join('')}<th class="n">${T('lt_UL')}</th><th class="n">${T('lt_ML')}/${T('lt_PL')}</th></tr></thead><tbody>
   ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td>${['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return `<td class="n ${e-u<0?'neg':''}">${e-u} / ${e}</td>`}).join('')}
   <td class="n">${takenOf(s.id,'UL',y)}</td><td class="n">${takenOf(s.id,'ML',y)+takenOf(s.id,'PL',y)}</td></tr>`).join('')}</tbody></table></div><p class="note">${T('eaNote')}</p>`);
   $('balXl').onclick=()=>xlsx([['Staff no','Name','Annual entitled','Annual taken','Sick entitled','Sick taken','Hospitalisation taken','Unpaid taken'],...list.map(s=>[s.no,s.name,entitled(s,'AL',y),takenOf(s.id,'AL',y),entitled(s,'SL',y),takenOf(s.id,'SL',y),takenOf(s.id,'HL',y),takenOf(s.id,'UL',y)])],'MOVE leave balances '+y);
@@ -414,7 +414,7 @@ async function vAttMonth(){
   const sum=sid=>{const a=MD.att.filter(x=>x.sid===sid),c=k=>a.filter(x=>x.status===k).length;return {p:c('present'),l:c('late'),a:c('absent'),h:c('half'),lv:c('leave'),n:a.reduce((s,x)=>s+x.otN,0),r:a.reduce((s,x)=>s+x.otR,0),ph:a.reduce((s,x)=>s+x.otP,0),rec:a.length}};
   const rows=people.map(s=>({s,x:sum(s.id)}));
   view(`<div class="phead"><h2>${T('s_month')}</h2><div class="acts"><input type="month" id="amonth" value="${m}" style="width:auto"><button class="ghost" id="amXl">${T('excel')}</button></div></div>
-  ${rows.length?`<div class="scroll"><table><thead><tr><th>${T('name')}</th><th class="n">${T('at_present')}</th><th class="n">${T('at_late')}</th><th class="n">${T('at_absent')}</th><th class="n">${T('at_half')}</th><th class="n">${T('at_leave')}</th><th class="n">${T('otN')}</th><th class="n">${T('otR')}</th><th class="n">${T('otP')}</th></tr></thead><tbody>
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>${T('name')}</th><th class="n">${T('at_present')}</th><th class="n">${T('at_late')}</th><th class="n">${T('at_absent')}</th><th class="n">${T('at_half')}</th><th class="n">${T('at_leave')}</th><th class="n">${T('otN')}</th><th class="n">${T('otR')}</th><th class="n">${T('otP')}</th></tr></thead><tbody>
   ${rows.map(({s,x})=>`<tr><td><b>${esc(s.name)}</b> <span class="hint">${esc(s.no)}</span></td><td class="n">${x.p}</td><td class="n ${x.l?'neg':''}">${x.l}</td><td class="n ${x.a?'neg':''}">${x.a}</td><td class="n">${x.h}</td><td class="n">${x.lv}</td><td class="n">${x.n}</td><td class="n">${x.r}</td><td class="n">${x.ph}</td></tr>`).join('')}</tbody></table></div>`:empty()}`);
   $('amonth').onchange=e=>{if(e.target.value){st.amonth=e.target.value;vAttMonth()}};
   $('amXl').onclick=()=>xlsx([['Staff no','Name','Present','Late','Absent','Half day','Leave','OT normal','OT rest day','OT public holiday'],...rows.map(({s,x})=>[s.no,s.name,x.p,x.l,x.a,x.h,x.lv,x.n,x.r,x.ph])],'MOVE attendance '+m);
@@ -449,9 +449,9 @@ async function vPay(){
   <div class="kpi"><span>${T('agencies')}</span><b>RM ${fmt(agencies)}</b></div><div class="kpi"><span>${T('costTot')}</span><b>RM ${fmt(sum('gross')+sum('epfEr')+sum('socsoEr')+sum('eisEr'))}</b></div></div>
   <div class="acts" style="justify-content:flex-start;margin-bottom:12px"><button class="ghost" id="pxl">${T('excel')}</button><button class="ghost" id="pbank">${T('bankList')}</button><button class="ghost" id="pall">${T('printAll')}</button></div>
   ${lock?'':`<p class="hint" style="margin-bottom:10px">${T('calcHint')}</p>`}
-  <div class="scroll"><table><thead><tr><th>${T('name')}</th><th class="n">${T('basic')}</th><th class="n">${T('otPay')}</th><th class="n">${T('gross')}</th><th class="n">${T('epfEe')}</th><th class="n">${T('socsoEe')}</th><th class="n">${T('eisEe')}</th><th class="n">${T('pcb')}</th><th class="n">${T('net')}</th><th class="n">${T('epfEr')}</th><th class="n">${T('socsoEr')}</th><th class="n">${T('eisEr')}</th><th></th></tr></thead><tbody>
-  ${S.map(p=>`<tr><td><b>${esc(p.snap.name)}</b>${p.inputs.freelance?` ${pill('',T('ty_freelance'))}`:''}<div class="hint">${esc(p.snap.no)} · ${esc(p.snap.dept)}${p.inputs.days<p.inputs.dim?' · '+T('prorated',{d:p.inputs.days,m:p.inputs.dim}):''}</div></td><td class="n">${fmt(p.basic)}</td><td class="n">${fmt(p.ot)}</td><td class="n">${fmt(p.gross)}</td>
-  <td class="n">${fmt(p.epfEe)}</td><td class="n">${fmt(p.socsoEe)}</td><td class="n">${fmt(p.eisEe)}</td><td class="n">${fmt(p.pcb)}</td><td class="n"><b>${fmt(p.net)}</b></td><td class="n">${fmt(p.epfEr)}</td><td class="n">${fmt(p.socsoEr)}</td><td class="n">${fmt(p.eisEr)}</td>
+  <div class="scroll"><table class="stack"><thead><tr><th>${T('name')}</th><th class="n">${T('basic')}</th><th class="n">${T('otPay')}</th><th class="n">${T('gross')}</th><th class="n">${T('epfEe')}</th><th class="n">${T('socsoEe')}</th><th class="n">${T('eisEe')}</th><th class="n">${T('pcb')}</th><th class="n">${T('net')}</th><th class="n">${T('epfEr')}</th><th class="n">${T('socsoEr')}</th><th class="n">${T('eisEr')}</th><th></th></tr></thead><tbody>
+  ${S.map(p=>`<tr><td class="k"><b>${esc(p.snap.name)}</b>${p.inputs.freelance?` ${pill('',T('ty_freelance'))}`:''}<div class="hint">${esc(p.snap.no)} · ${esc(p.snap.dept)}${p.inputs.days<p.inputs.dim?' · '+T('prorated',{d:p.inputs.days,m:p.inputs.dim}):''}</div></td><td class="n">${fmt(p.basic)}</td><td class="n">${fmt(p.ot)}</td><td class="n">${fmt(p.gross)}</td>
+  <td class="n">${fmt(p.epfEe)}</td><td class="n">${fmt(p.socsoEe)}</td><td class="n">${fmt(p.eisEe)}</td><td class="n">${fmt(p.pcb)}</td><td class="n k"><b>${fmt(p.net)}</b></td><td class="n">${fmt(p.epfEr)}</td><td class="n">${fmt(p.socsoEr)}</td><td class="n">${fmt(p.eisEr)}</td>
   <td><div class="acts">${lock||!can('pay')?'':`<button class="sm ghost" data-sedit="${p.id}">${T('edit')}</button>`}<button class="sm ghost" data-slip="${p.id}">${T('slip')}</button></div></td></tr>`).join('')}
   <tr class="tot"><td>${T('total')} · ${S.length}</td><td class="n">${fmt(sum('basic'))}</td><td class="n">${fmt(sum('ot'))}</td><td class="n">${fmt(sum('gross'))}</td><td class="n">${fmt(sum('epfEe'))}</td><td class="n">${fmt(sum('socsoEe'))}</td><td class="n">${fmt(sum('eisEe'))}</td><td class="n">${fmt(sum('pcb'))}</td><td class="n">${fmt(sum('net'))}</td><td class="n">${fmt(sum('epfEr'))}</td><td class="n">${fmt(sum('socsoEr'))}</td><td class="n">${fmt(sum('eisEr'))}</td><td></td></tr></tbody></table></div>
   <p class="note">${T('statNote')}</p>`);
@@ -570,6 +570,8 @@ const setLang=()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('mhr-lang
 $('langBtn').onclick=setLang;$('llang').onclick=setLang;
 $('themeBtn').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('move-theme',r.dataset.theme)}catch(x){}};
 $('pwBtn').onclick=()=>pwForm(false);
+$('menuBtn').onclick=()=>$('app').querySelector('.top').classList.toggle('menu');
+document.querySelector('.top .who').addEventListener('click',e=>{if(e.target.closest('.tbtn'))e.currentTarget.closest('.top').classList.remove('menu')});
 $('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});me=null;D=null;MD=null;enter()};
 $('lform').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
   if(!r.ok){const j=await r.json().catch(()=>({}));$('lerr').textContent=T(j.error||'badLogin');return}$('lp').value='';await load()});

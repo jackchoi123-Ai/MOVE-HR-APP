@@ -106,12 +106,74 @@ tr.jl td{border-bottom-color:transparent;padding-top:4px;padding-bottom:4px;font
 .slip .ln span:last-child{white-space:nowrap}.slip .tot{font-weight:700;border-top:1px solid currentColor;border-bottom:3px double currentColor;margin-top:6px}
 .slip .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2px 16px;margin-bottom:12px}.slip .meta b{font-weight:600}
 @page{size:A4;margin:12mm}
-@page{size:A4;margin:12mm}
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;font:12px/1.5 Inter,sans-serif}#print table{font-size:12px}#print th{color:#000}#print .slip{break-after:page}#print .a4{border:0;padding:0;max-width:none}#print .ln{border-color:#bbb}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack td.n{text-align:start}.stack .acts{justify-content:flex-start}.top{display:grid}}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+#menuBtn{display:none}
+.fold-h{cursor:default}
+@media(max-width:600px){
+ /* header: brand + ☰; the buttons open under it */
+ .top{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:10px 16px}
+ #menuBtn{display:block;font-size:18px;width:44px;padding:0}
+ .who{grid-column:1/-1;display:none;gap:6px}.top.menu .who{display:flex}
+ .who span{flex:1 0 100%;margin:0 0 4px}.who .tbtn{flex:1 1 auto}
+ h1{font-size:19px}
+ nav{gap:2px 18px;padding:0 16px}
+ main{padding:14px 12px 72px}
+ /* KPIs two per row */
+ .kpis{grid-template-columns:1fr 1fr}.kpi{padding:10px 12px}.kpi b{font-size:16px}.kpi span{font-size:12px}
+ /* page head: title on its own line, buttons share the row */
+ .phead h2{flex:1 0 100%}.phead .acts{width:100%;justify-content:stretch}.phead .acts>*{flex:1 1 auto}
+ .phead .acts input[type=month]{flex:1 1 100%;width:100%!important}
+ .subtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}.subtabs button{flex:none}
+ .card{padding:14px 12px}
+ /* tap a card title to fold it */
+ .card>h2.fold-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:10px}
+ .card>h2.fold-h::after{content:'▾';color:var(--mut);font-size:14px;transition:transform .2s}
+ .card.shut>h2.fold-h{margin-bottom:0}.card.shut>h2.fold-h::after{transform:rotate(-90deg)}
+ .card.shut>:not(h2){display:none!important}
+ /* rows: a one-line summary, tap to see everything */
+ .scroll{overflow:visible}
+ .stack tr.fold{position:relative;padding-inline-end:26px;cursor:pointer}
+ .stack tr.fold::after{content:'▾';position:absolute;right:4px;top:12px;color:var(--mut);font-size:14px;transition:transform .2s}
+ .stack tr.fold.open::after{transform:rotate(180deg)}
+ .stack tr.fold:not(.open){display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+ .stack tr.fold:not(.open) td:not(.k){display:none}
+ .stack tr.fold:not(.open) td{padding-inline-start:0;display:block}
+ .stack tr.fold:not(.open) td::before{display:none}
+ .stack tr.fold:not(.open) td.k:first-child{flex:1 1 100%}
+ .stack tr.fold:not(.open) td.code.k:first-child{flex:0 0 auto}
+ .stack tr.fold.open{background:var(--card);margin-inline:-12px;padding-inline:12px 26px}
+ .stack tr.tot{display:grid}
+ /* forms and pop-ups use the whole screen */
+ #modal{padding:0;place-items:stretch}
+ .box,.box.wide{width:100%;max-height:none;min-height:100%;border-radius:0;border:0;padding:16px 14px 0}
+ .box .foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:18px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+ .box .foot>button{flex:1 1 auto}
+ .sec{cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+ .sec::after{content:'▾';transition:transform .2s}.sec.shut::after{transform:rotate(-90deg)}
+ .a4{padding:14px 12px;border-radius:0}.a4 .a4h{flex-direction:column;gap:6px}.a4 .a4h>div:last-child{text-align:left!important}
+ .a4 table.kv th{width:42%}
+}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.stack tr.fold::after,.card>h2.fold-h::after,.sec::after{transition:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+// phone layout helpers: labels for stacked table cells, fold long rows / cards / form sections
+(()=>{const phone=()=>matchMedia('(max-width:600px)').matches,shut=new Set();
+new MutationObserver(()=>{
+  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+  for(const r of document.querySelectorAll('.stack tbody tr:not([data-f])')){r.dataset.f=1;if(r.classList.contains('tot'))continue;
+    if(r.cells.length>4||r.querySelector('button')){r.classList.add('fold');if(!r.querySelector('td.k'))[...r.cells].slice(0,2).forEach(c=>c.classList.add('k'))}}
+  for(const h of document.querySelectorAll('#main .card>h2:first-child:not(.fold-h)')){h.classList.add('fold-h');const c=h.parentNode,k=h.textContent;
+    if(shut.has(k)||(!shut.has('!'+k)&&c.querySelector(':scope>.empty')&&c.children.length===2))c.classList.add('shut')}
+}).observe(document,{childList:true,subtree:true});
+window.addEventListener('click',e=>{if(!phone())return;
+  const h=e.target.closest('#main .card>h2.fold-h');if(h){const c=h.parentNode,k=h.textContent,on=c.classList.toggle('shut');shut.delete(on?'!'+k:k);shut.add(on?k:'!'+k);return}
+  const sec=e.target.closest('.box .sec');if(sec){const on=sec.classList.toggle('shut');let n=sec.nextElementSibling;while(n&&!n.classList.contains('sec')&&!n.classList.contains('foot')){n.hidden=on;n=n.nextElementSibling}return}
+  const tr=e.target.closest('.stack tr.fold');if(!tr||e.target.closest('button,a,input,select,textarea,label'))return;
+  if(tr.classList.contains('open')&&tr.dataset.staff)return;   // open row with a staff record: second tap opens it
+  tr.classList.toggle('open');e.stopPropagation()},true);
+})();
+</script>
 </head>
 <body>
 <section id="login" hidden>
@@ -128,6 +190,7 @@ tr.jl td{border-bottom-color:transparent;padding-top:4px;padding-bottom:4px;font
 <div id="app" hidden>
   <header class="top">
     <div><small>MOVE INDUSTRIAL TECHNOLOGY SDN BHD</small><h1 id="appName">HR System</h1></div>
+    <button class="tbtn" id="menuBtn" aria-label="Menu">☰</button>
     <div class="who"><span id="who"></span><button class="tbtn" id="langBtn">中文</button><button class="tbtn" id="themeBtn">◐</button><button class="tbtn" id="pwBtn"></button><button class="tbtn" id="logout"></button></div>
   </header>
   <nav id="nav"></nav>
