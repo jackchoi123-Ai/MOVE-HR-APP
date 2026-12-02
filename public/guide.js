@@ -39,17 +39,19 @@
     return out.join('');
   }
 
-  const css = `#gdBox{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);color:var(--ink,#111);overflow:auto;font:15px/1.6 Inter,"Noto Sans SC",system-ui,sans-serif}
+  const css = `#gdBox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:4vh 3vw;box-sizing:border-box;color:var(--ink,#111);font:15px/1.6 Inter,"Noto Sans SC",system-ui,sans-serif;animation:gdFade .15s ease}
+.gd-panel{background:var(--bg,#fff);width:min(1200px,100%);height:100%;max-height:920px;overflow:auto;border:1px solid var(--line,#e5e5e5);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.35);animation:gdUp .18s ease}
+@keyframes gdFade{from{opacity:0}}@keyframes gdUp{from{opacity:0;transform:translateY(12px) scale(.985)}}
 #gdBox[hidden]{display:none}
-#gdBox.inline{position:static;inset:auto;z-index:auto;overflow:visible;background:transparent}#gdBox.inline .gd-top{position:static;background:transparent;padding:0 0 12px}#gdBox.inline [data-g=close]{display:none}#gdBox.inline .gd-wrap{min-height:0}#gdBox.inline .gd-side{top:16px;height:auto;max-height:calc(100vh - 32px)}#gdBox.inline .gd-main{padding:16px 0 40px 28px}
+#gdBox.inline{position:static;inset:auto;z-index:auto;display:block;padding:0;background:transparent;animation:none}#gdBox.inline .gd-panel{width:auto;height:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent;animation:none}#gdBox.inline .gd-top{position:static;background:transparent;padding:0 0 12px}#gdBox.inline [data-g=close]{display:none}#gdBox.inline .gd-wrap{min-height:0}#gdBox.inline .gd-side{top:16px;height:auto;max-height:calc(100vh - 32px)}#gdBox.inline .gd-main{padding:16px 0 40px 28px}
 .gd-top{position:sticky;top:0;z-index:2;background:var(--bg,#fff);border-bottom:1px solid var(--line,#ddd);padding:12px max(4vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .gd-top h2{margin:0;font-size:20px;flex:1 1 200px;letter-spacing:-.01em}
 .gd-top input{flex:1 1 220px;max-width:360px;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit}
 .gd-b{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:14px}
 .gd-b.pri{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)}.gd-b.sm{min-height:32px;padding:3px 10px;font-size:13px}.gd-b.bad{color:var(--bad,#c0392b);border-color:currentColor}
-.gd-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 65px);transition:grid-template-columns .2s ease}
+.gd-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100% - 65px);transition:grid-template-columns .2s ease}
 .gd-wrap.col{grid-template-columns:52px minmax(0,1fr)}
-.gd-side{position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);overflow:auto;border-right:1px solid var(--line,#e5e5e5);padding:12px 10px 20px;box-sizing:border-box}
+.gd-side{position:sticky;top:65px;align-self:start;height:calc(min(92vh, 920px) - 67px);overflow:auto;border-right:1px solid var(--line,#e5e5e5);padding:12px 10px 20px;box-sizing:border-box}
 .gd-tog{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--mut,#666);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}
 .gd-tog:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}.gd-tog i{font-style:normal;font-size:16px;line-height:1;width:20px;text-align:center;flex:none}
 .gd-wrap.col .gd-tog span,.gd-wrap.col .gd-toc{display:none}
@@ -65,8 +67,8 @@
 .gd-form input,.gd-form textarea{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit;width:100%}
 .gd-form textarea{min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.5}
 .gd-note{color:var(--mut,#777);font-size:13px;margin:0 0 14px}
-@media(max-width:760px){.gd-wrap,.gd-wrap.col{grid-template-columns:minmax(0,1fr);min-height:0}.gd-side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line,#e5e5e5)}.gd-wrap.col .gd-tog span{display:inline}.gd-main{padding:16px}#gdBox.inline .gd-main{padding:16px 0 40px}.gd-form{grid-template-columns:minmax(0,1fr)}}
-@media print{body:not(:has(#gdBox.inline))>*:not(#gdBox){display:none!important}body:has(#gdBox.inline) *{visibility:hidden}#gdBox.inline,#gdBox.inline *{visibility:visible}#gdBox.inline{position:absolute;left:0;top:0;width:100%}#gdBox{position:static;overflow:visible}.gd-top,.gd-side,.gd-acts,.gd-note{display:none!important}.gd-wrap{display:block;padding:0;min-height:0}.gd-main{max-width:none;padding:0}.gd-sec{break-inside:avoid-page}}`;
+@media(max-width:760px){#gdBox{padding:0}.gd-panel{max-height:none;border:0;border-radius:0}.gd-wrap,.gd-wrap.col{grid-template-columns:minmax(0,1fr);min-height:0}.gd-side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line,#e5e5e5)}.gd-wrap.col .gd-tog span{display:inline}.gd-main{padding:16px}#gdBox.inline .gd-main{padding:16px 0 40px}.gd-form{grid-template-columns:minmax(0,1fr)}}
+@media print{body:not(:has(#gdBox.inline))>*:not(#gdBox){display:none!important}body:has(#gdBox.inline) *{visibility:hidden}#gdBox.inline,#gdBox.inline *{visibility:visible}#gdBox.inline{position:absolute;left:0;top:0;width:100%}#gdBox{position:static;display:block;padding:0;background:none}.gd-panel{height:auto;max-height:none;overflow:visible;border:0;box-shadow:none}.gd-top,.gd-side,.gd-acts,.gd-note{display:none!important}.gd-wrap{display:block;padding:0;min-height:0}.gd-main{max-width:none;padding:0}.gd-sec{break-inside:avoid-page}}`;
 
   let S = null, editing = null, q = '';
   const box = document.createElement('div'); box.id = 'gdBox'; box.hidden = true;
@@ -122,8 +124,9 @@
   function alertBar(m) { const n = box.querySelector('.gd-note') || box.querySelector('.gd-main'); const p = document.createElement('p'); p.className = 'gd-note'; p.style.color = 'var(--bad,#c0392b)'; p.textContent = m; n.before(p); setTimeout(() => p.remove(), 4000); }
 
   box.addEventListener('click', async e => {
+    if (e.target === box && !box.classList.contains('inline') && !editing) return close();   // click outside the page closes it
     const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
-    if (d.gj) { e.preventDefault(); box.querySelector('#gd-' + d.gj)?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (d.gj) { e.preventDefault(); box.querySelector('#gd-' + d.gj)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (d.g === 'toc') { const c = box.querySelector('.gd-wrap').classList.toggle('col'); try { localStorage.setItem('gdTocCol', c ? '1' : '0'); } catch (x) {} paintTog(); return; }
     if (d.g === 'close') return close();
     if (d.g === 'print') return window.print();
@@ -147,8 +150,8 @@
 
   function mount() {
     document.head.appendChild(st);
-    box.innerHTML = `<div class="gd-top"><h2></h2><input type="search"><button class="gd-b" data-g="print"></button><button class="gd-b pri" data-g="close"></button></div>
-      <div class="gd-wrap${getCol() ? ' col' : ''}"><aside class="gd-side"><button type="button" class="gd-tog" data-g="toc"></button><nav class="gd-toc"></nav></aside><div class="gd-main"></div></div>`;
+    box.innerHTML = `<div class="gd-panel" role="dialog" aria-modal="true"><div class="gd-top"><h2></h2><input type="search"><button class="gd-b" data-g="print"></button><button class="gd-b pri" data-g="close"></button></div>
+      <div class="gd-wrap${getCol() ? ' col' : ''}"><aside class="gd-side"><button type="button" class="gd-tog" data-g="toc"></button><nav class="gd-toc"></nav></aside><div class="gd-main"></div></div></div>`;
     paintTog();
     box.querySelector('input').addEventListener('input', e => { q = e.target.value; draw(); });
     const inline = () => { const h = host(); if (h && !h.contains(box)) { box.classList.add('inline'); h.appendChild(box); box.hidden = false; editing = null; load(); } };
