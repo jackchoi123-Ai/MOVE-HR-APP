@@ -3,7 +3,7 @@
 const I={
 en:{appName:'HR System',username:'Username',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password',disabledAcc:'This account is disabled',logout:'Sign out',myPw:'My password',oldPw:'Current password',newPw:'New password (min 6)',
 mustChangeT:'Please set your own password',mustChangeHint:'Your password was set by an administrator. Choose a new one to continue.',mustChange:'Please change your password first',
-save:'Save',total:'Total',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
+save:'Save',total:'Total',fullName:'Full name (as on IC / passport)',nick:'Nickname (printed on quotations, invoices, reports)',noNick:'no nickname',t_nick:'Enter a nickname — it is what the other MOVE systems print on documents',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
 t_dash:'Dashboard',t_staff:'Staff',t_leave:'Leave',t_att:'Attendance',t_pay:'Payroll',t_users:'Users',t_admin:'Admin Panel',t_set:'Settings',t_audit:'Audit trail',
 lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'Functions',fn_staff:'Staff records',fn_pay_edit:'Salary & bank details',fn_leave:'Record leave',fn_leave_ok:'Approve leave',fn_att:'Attendance',fn_pay:'Prepare payroll',fn_pay_lock:'Lock payroll',fn_settings:'Settings',fn_audit:'Audit trail',fn_sync:'Sync with other apps',fn_users:'Users',funcsHint:'Tick what this person can use. Changing the level fills in that level\'s usual set.',hodAll:'HOD has every function plus Users.',k_F:'F · Freelance (own numbering, not counted, paid without EPF / SOCSO / EIS / PCB)',ty_freelance:'Freelance',sidUser:'Staff ID (issued in Staff records) *',sidUserHint:'Every user must first be registered as staff here.',t_sidneed:'Enter the Staff ID — register the person in Staff records first',t_sidunknown:'This Staff ID is not registered in HR',t_sidresigned:'This person has resigned',t_sidused:'This Staff ID already has an HR login',k_freelance:'Freelance (not counted)',
 k_active:'Active staff',k_onleave:'On leave today',k_pending:'Leave waiting for approval',k_payroll:'Latest payroll (net)',k_probation:'On probation',
@@ -51,7 +51,7 @@ t_uformat:'Username: 3–40 letters, numbers, . _ @ -',t_uexists:'Username alrea
 t_reportsto:'Choose an HR HOD',t_hasteam:'This HOD still has active HR Executives — move or disable them first',session:'Session expired, please sign in again'},
 zh:{appName:'人事管理系统',username:'用户名',password:'密码',signIn:'登录',badLogin:'用户名或密码错误',disabledAcc:'这个账号已停用',logout:'退出',myPw:'我的密码',oldPw:'当前密码',newPw:'新密码（至少 6 位）',
 mustChangeT:'请设置你自己的密码',mustChangeHint:'你的密码是管理员设定的，请先换一个新密码再继续。',mustChange:'请先修改密码',
-save:'保存',total:'合计',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
+save:'保存',total:'合计',fullName:'全名（与身份证 / 护照相同）',nick:'昵称（报价单、发票、报表上显示）',noNick:'没有昵称',t_nick:'请填写昵称 —— 其他 MOVE 系统的单据只会显示昵称',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
 t_dash:'总览',t_staff:'员工档案',t_leave:'请假',t_att:'考勤',t_pay:'薪资',t_users:'用户',t_admin:'管理后台',t_set:'设置',t_audit:'审计记录',
 lv_MA:'Master Admin',lv_HOD:'HOD',lv_MANAGER:'Manager',lv_SUPERVISOR:'Supervisor',lv_EXECUTIVE:'Executive',lv_ASSISTANT:'Assistant',lv_INTERN:'Intern',lv_EXEC:'Executive',funcs:'功能',fn_staff:'员工档案',fn_pay_edit:'薪资与银行资料',fn_leave:'登记请假',fn_leave_ok:'批准请假',fn_att:'考勤',fn_pay:'起草薪资',fn_pay_lock:'锁定薪资',fn_settings:'设置',fn_audit:'审计记录',fn_sync:'与其他系统同步',fn_users:'用户',funcsHint:'勾选这个人可以使用的功能。换等级时会自动带出该等级的常用功能。',hodAll:'HOD 拥有全部功能和「用户」。',k_F:'F · 自由职业（独立编号，不计入统计，发薪不扣 EPF / SOCSO / EIS / PCB）',ty_freelance:'自由职业',sidUser:'Staff ID（在员工档案里发出）*',sidUserHint:'每个用户都必须先在这里登记为员工。',t_sidneed:'请填写 Staff ID —— 先在员工档案里登记这个人',t_sidunknown:'这个 Staff ID 没有在 HR 登记',t_sidresigned:'这个人已离职',t_sidused:'这个 Staff ID 已经有 HR 登录账号',k_freelance:'自由职业（不计入）',
 k_active:'在职员工',k_onleave:'今日请假',k_pending:'待批请假',k_payroll:'最近一期薪资（实发）',k_probation:'试用期',
@@ -192,7 +192,7 @@ function vDash(){
   const ol=D.leaves.filter(l=>l.status==='approved'&&l.from<=t&&l.to>=t),pend=D.leaves.filter(l=>l.status==='pending');
   const up=D.leaves.filter(l=>l.status==='approved'&&l.from>t&&l.from<=addD(t,14)).sort((a,b)=>a.from.localeCompare(b.from));
   const run=D.runs[0];
-  const pv=can('pay')||can('pay_edit'),todo=act.map(s=>({s,m:[pv&&!/^MIT-T/.test(s.no||'')&&!(s.basic>0)&&T('noSalary'),!s.ic&&T('noIc'),pv&&!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
+  const pv=can('pay')||can('pay_edit'),todo=act.map(s=>({s,m:[pv&&!/^MIT-T/.test(s.no||'')&&!(s.basic>0)&&T('noSalary'),!s.nick&&T('noNick'),!s.ic&&T('noIc'),pv&&!s.acc&&T('noBank'),s.nat!=='FW'&&!s.epf&&T('noEpf')].filter(Boolean)})).filter(x=>x.m.length);
   const prob=act.filter(s=>s.status==='probation'&&s.confirm&&s.confirm<=addD(t,30));
   view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b>${nFree?`<span>+ ${nFree} ${T('k_freelance')}</span>`:''}</div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
   <div class="kpi"><span>${T('k_pending')}</span><b>${pend.length}</b></div><div class="kpi"><span>${T('k_payroll')}</span><b>${run?`RM ${fmt(run.net)}`:'—'}</b>${run?`<span>${run.month} · ${T('st_'+run.status)}</span>`:''}</div></div>
@@ -206,19 +206,19 @@ function vDash(){
 const srcLab=s=>T('src_'+s);
 function vStaff(){
   const q=st.q.toLowerCase();
-  const list=D.staff.filter(s=>(!st.dept||s.dept===st.dept)&&(st.status==='all'||(st.status==='act'?s.status!=='resigned':s.status===st.status))&&(!q||(s.name+' '+s.no+' '+(s.pos||'')).toLowerCase().includes(q)));
+  const list=D.staff.filter(s=>(!st.dept||s.dept===st.dept)&&(st.status==='all'||(st.status==='act'?s.status!=='resigned':s.status===st.status))&&(!q||(s.name+' '+(s.nick||'')+' '+s.no+' '+(s.pos||'')).toLowerCase().includes(q)));
   view(`<div class="phead"><h2>${T('s_list')} · ${list.length}</h2><div class="acts">${can('sync')?`<button class="ghost" id="syncBtn" ${D.linked?'':'disabled'} title="${D.linked?'':esc(T('notLinked'))}">↻ ${T('sync')}</button>`:''}<button class="ghost" id="stXl">${T('excel')}</button><button id="stAdd">${T('addStaff')}</button></div></div>
   ${D.linked?'':`<p class="note">${T('notLinked')}</p>`}
   <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div>
   <div><select id="stdept"><option value="">${T('all')} · ${T('dept')}</option>${opts(DEPTS,st.dept)}</select></div>
   <div><select id="ststat">${opts(['act','probation','active','resigned','all'],st.status,x=>x==='act'?T('st_active')+' + '+T('st_probation'):x==='all'?T('all'):T('st_'+x))}</select></div></div>
   ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('src')}</th><th>${T('status')}</th></tr></thead><tbody>
-  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
+  ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:`<div class="flag">${T('noNick')}</div>`}</td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
   <td>${s.src==='manual'?T('src_manual'):`↻ ${srcLab(s.src)}`}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
   <td>${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}</td></tr>`).join('')}</tbody></table>`:empty()}`);
   $('stAdd').onclick=()=>staffForm();
-  $('stXl').onclick=()=>xlsx([['Staff no','Name','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax','Source'],
-    ...list.map(s=>[s.no,s.name,s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax,s.src])],'MOVE staff '+today());
+  $('stXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax','Source'],
+    ...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax,s.src])],'MOVE staff '+today());
   if($('syncBtn'))$('syncBtn').onclick=async e=>{e.target.disabled=true;e.target.textContent=T('syncing');const r=await api('staffSync',{});
     if(r){toast(r.result.map(x=>x.error?T('syncErr',{app:srcLab(x.app)}):T('syncRes',{app:srcLab(x.app),u:x.upd})+(x.unreg&&x.unreg.length?' · '+T('syncUnreg',{n:x.unreg.length,who:x.unreg.join(', ')}):'')).join(' · '),r.result.some(x=>x.error));await load()}else render()};
 }
@@ -230,7 +230,7 @@ function staffForm(id){
   modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
   ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
   <div class="sec">${T('secPersonal')}</div><div class="grid">
-  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBITF]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T','F'],(s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('name')+' *',s.name)}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBITF]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T','F'],(s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('fullName')+' *',s.name)}${fld('fnick',T('nick')+' *',s.nick,'text','maxlength="40"')}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
   ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
   ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
   ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>
@@ -246,7 +246,7 @@ function staffForm(id){
   ${id?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button>${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
   if(ro)return;
-  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),kind:$('fkind')?v('fkind'):'',name:v('fname'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
+  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
     join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),basic:v('fbasic'),allowance:v('fallow'),bank:v('fbank'),acc:v('facc'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
     if(r){M.classList.remove('on');toast(T('t_saved'));load()}};

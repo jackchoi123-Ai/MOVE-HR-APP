@@ -117,11 +117,13 @@ const A = {
   // ----- staff -----
   async staffSave(me, b) {
     need(me, 'staff');
+    // name = full name (as on IC / passport); nickname = what every other MOVE system prints on quotations, invoices and reports
     const name = str(b.name, 120); if (!name) throw new Err('t_missing');
+    const nickname = str(b.nick, 40); if (!nickname) throw new Err('t_nick');
     const dept = str(b.dept, 40).toUpperCase(); if (!DEPTS.includes(dept)) throw new Err('t_missing');
     const pick = (v, list, d) => (list.includes(v) ? v : d);
     const f = {
-      name, dept, position: opt(b.pos, 80), reports_to: opt(b.to, 20),
+      name, nickname, dept, position: opt(b.pos, 80), reports_to: opt(b.to, 20),
       ic_no: opt(b.ic, 30), dob: optDate(b.dob), gender: pick(b.gender, ['M', 'F'], null),
       nationality: pick(b.nat, ['MY', 'PR', 'FW'], 'MY'), marital: pick(b.marital, ['single', 'married_nw', 'married_w'], 'single'),
       children: Math.min(20, Math.max(0, parseInt(b.children) || 0)),
@@ -137,7 +139,7 @@ const A = {
       const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
       if (!s) throw new Err('t_stale');
       const v = { ...f, ...(payF || {}) };
-      await sql`UPDATE staff SET name = ${v.name}, dept = ${v.dept}, position = ${v.position}, reports_to = ${v.reports_to}, ic_no = ${v.ic_no}, dob = ${v.dob},
+      await sql`UPDATE staff SET name = ${v.name}, nickname = ${v.nickname}, dept = ${v.dept}, position = ${v.position}, reports_to = ${v.reports_to}, ic_no = ${v.ic_no}, dob = ${v.dob},
         gender = ${v.gender}, nationality = ${v.nationality}, marital = ${v.marital}, children = ${v.children}, phone = ${v.phone}, email = ${v.email},
         address = ${v.address}, emergency = ${v.emergency}, emp_type = ${v.emp_type}, status = ${v.status}, join_date = ${v.join_date},
         confirm_date = ${v.confirm_date}, end_date = ${v.end_date}, epf_no = ${v.epf_no}, socso_no = ${v.socso_no}, tax_no = ${v.tax_no},
@@ -158,15 +160,16 @@ const A = {
       }
       if (payF && (Number(s.basic) !== v.basic || Number(s.allowance) !== v.allowance)) ch.push(`salary ${s.basic}+${s.allowance} → ${v.basic}+${v.allowance}`);
       if (s.status !== v.status) ch.push(`${s.status} → ${v.status}`);
+      if ((s.nickname || '') !== v.nickname) ch.push(`nickname ${s.nickname || '—'} → ${v.nickname}`);
       await audit(me.username, 'Edited staff', `${s.staff_no} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ''}`);
       return { ok: true, id: s.id };
     }
     let no = str(b.no, 20).toUpperCase();
     if (no && !/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(no)) throw new Err('t_nofmt');
     const v = { ...f, basic: payF?.basic ?? 0, allowance: payF?.allowance ?? 0, bank_name: payF?.bank_name ?? null, bank_acc: payF?.bank_acc ?? null };
-    const ins = async no => (await sql`INSERT INTO staff (staff_no, name, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
+    const ins = async no => (await sql`INSERT INTO staff (staff_no, name, nickname, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
         emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, basic, allowance, bank_name, bank_acc, created_by)
-      VALUES (${no}, ${v.name}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
+      VALUES (${no}, ${v.name}, ${v.nickname}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
         ${v.phone}, ${v.email}, ${v.address}, ${v.emergency}, ${v.emp_type}, ${v.status}, ${v.join_date}, ${v.confirm_date}, ${v.end_date},
         ${v.epf_no}, ${v.socso_no}, ${v.tax_no}, ${v.notes}, ${v.al_days}, ${v.basic}, ${v.allowance}, ${v.bank_name}, ${v.bank_acc}, ${me.username})
       ON CONFLICT (staff_no) DO NOTHING RETURNING id`)[0]?.id;
@@ -200,11 +203,12 @@ const A = {
         const sid = str(p.staffId, 20).toUpperCase() || null;
         const s = await staffForAccount(app, { username: user, staffId: sid, active: on });
         if (!s) { unreg.push(`${name} (${user})`); continue; }
-        await sql`UPDATE staff SET name = ${name}, position = COALESCE(${pos}, position), phone = COALESCE(${phone}, phone), email = COALESCE(${email}, email),
+        // HR keeps the full name and nickname; the other apps only fill in job title, phone and email HR does not have yet
+        await sql`UPDATE staff SET position = COALESCE(position, ${pos}), phone = COALESCE(phone, ${phone}), email = COALESCE(email, ${email}),
           ext_active = ${on}, join_date = COALESCE(join_date, ${join}::date), synced_at = now(), updated_at = now()
-          WHERE id = ${s.id} AND source = ${app.key} AND ext_user = ${user}`;
+          WHERE id = ${s.id}`;
         upd++;
-        if (app.assign && MIT_RE.test(s.staff_no) && sid !== s.staff_no) assign.push({ username: user, staffId: s.staff_no });
+        if (app.assign && MIT_RE.test(s.staff_no) && (sid !== s.staff_no || (p.nickname || '') !== (s.nickname || ''))) assign.push({ username: user, staffId: s.staff_no, nickname: s.nickname || null });
       }
       let sent = 0, assignErr = null;
       if (assign.length) {

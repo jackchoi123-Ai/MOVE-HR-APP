@@ -192,3 +192,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_staff_no ON users (staff_no) WHERE staff
 ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_emp_type_check;
 ALTER TABLE staff ADD CONSTRAINT staff_emp_type_check CHECK (emp_type IN ('perm', 'contract', 'part', 'intern', 'freelance'));
 CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_free ON staff ((substring(staff_no from '^MIT-F([0-9]+)$'))) WHERE staff_no ~ '^MIT-F[0-9]+$';
+
+-- ---------- Full name + nickname (migration 004) ----------
+-- name = full name (IC / passport); nickname = what the other MOVE systems print on quotations, invoices and reports (with the Staff ID)
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS nickname text;
