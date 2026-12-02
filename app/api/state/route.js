@@ -11,7 +11,7 @@ export async function GET() {
   if (!me) return Response.json({ me: null }, { status: 401 });
   const [settings, staff, leaves, holidays, runs, users, audit] = await Promise.all([
     sql`SELECT key, value FROM settings`,
-    sql`SELECT * FROM staff ORDER BY staff_no`,
+    sql`SELECT * FROM staff WHERE reg_status <> 'deleted' ORDER BY staff_no NULLS LAST, id`,
     sql`SELECT * FROM leaves WHERE to_date >= date_trunc('year', current_date) - interval '1 year' OR status = 'pending' ORDER BY from_date DESC, id DESC LIMIT 3000`,
     sql`SELECT * FROM holidays ORDER BY hdate`,
     sql`SELECT r.*, (SELECT count(*)::int FROM payslips p WHERE p.run_id = r.id) AS slips, (SELECT coalesce(sum(net), 0) FROM payslips p WHERE p.run_id = r.id) AS net
@@ -19,6 +19,7 @@ export async function GET() {
     sql`SELECT username, name, role, position, reports_to, phone, email, active, created_by, funcs, staff_no FROM users ORDER BY id`,
     can(me, 'audit') ? sql`SELECT * FROM audit ORDER BY id DESC LIMIT 300` : [],
   ]);
+  const boss = me.role === 'MA' || me.role === 'HOD';
   const S = Object.fromEntries(settings.map(s => [s.key, s.value]));
   return Response.json({
     roles: { levels: LEVELS, funcs: FUNCS, defaults: DEFAULTS },
@@ -26,7 +27,13 @@ export async function GET() {
     linked: linked(), apps: APPS.map(a => a.key),
     company: S.company || {}, work: S.work || {},
     // salary and bank details only go to people with a payroll function
-    staff: staff.map(s => { const o = staffOut(s, true); if (!can(me, 'pay_edit') && !can(me, 'pay')) { o.basic = null; o.allowance = null; o.acc = null; o.bank = null; } return o; }),
+    // only approved people are in the staff list; salary and bank details only go to people with a payroll function
+    staff: staff.filter(s => s.reg_status === 'approved').map(s => { const o = staffOut(s, true); if (!can(me, 'pay_edit') && !can(me, 'pay')) { o.basic = null; o.allowance = null; o.acc = null; o.bank = null; } return o; }),
+    // new-staff forms waiting for approval (drafts are shown to their writer, and to HOD / Master Admin)
+    regs: staff.filter(s => s.reg_status !== 'approved' && (boss || s.created_by === me.username || s.reg_status === 'submitted')).map(s => ({
+      ...staffOut(s, true), basic: null, allowance: null, acc: null, bank: null,
+      reg: s.reg_status, kind: s.reg_kind, note: s.reg_note, by: s.created_by, subBy: s.submitted_by, subAt: ts(s.submitted_at) })),
+    boss,
     leaves: leaves.map(l => ({ id: l.id, sid: l.staff_id, type: l.type, from: dd(l.from_date), to: dd(l.to_date), days: n(l.days), reason: l.reason,
       status: l.status, by: l.created_by, decidedBy: l.decided_by, decidedAt: ts(l.decided_at), at: ts(l.created_at) })),
     holidays: holidays.map(h => ({ date: dd(h.hdate), name: h.name })),

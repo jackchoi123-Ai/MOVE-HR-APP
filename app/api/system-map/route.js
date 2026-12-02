@@ -13,8 +13,8 @@ export async function GET(req) {
     sql`SELECT role, active, count(*)::int AS c FROM users GROUP BY role, active`,
     sql`SELECT count(*) FILTER (WHERE status <> 'resigned' AND staff_no !~ '^MIT-F')::int AS active, count(*) FILTER (WHERE status = 'probation' AND staff_no !~ '^MIT-F')::int AS probation,
           count(*) FILTER (WHERE status <> 'resigned' AND staff_no ~ '^MIT-F')::int AS freelance,
-          count(*) FILTER (WHERE status <> 'resigned' AND basic = 0 AND staff_no !~ '^MIT-[FT]')::int AS nosalary FROM staff`,
-    sql`SELECT source, count(*)::int AS c FROM staff WHERE status <> 'resigned' GROUP BY source`,
+          count(*) FILTER (WHERE status <> 'resigned' AND basic = 0 AND staff_no !~ '^MIT-[FT]')::int AS nosalary FROM staff WHERE reg_status = 'approved'`,
+    sql`SELECT source, count(*)::int AS c FROM staff WHERE status <> 'resigned' AND reg_status = 'approved' GROUP BY source`,
     sql`SELECT count(*) FILTER (WHERE status = 'pending')::int AS pending,
           count(*) FILTER (WHERE status = 'approved' AND (now() AT TIME ZONE 'Asia/Kuala_Lumpur')::date BETWEEN from_date AND to_date)::int AS today FROM leaves`,
     sql`SELECT count(*) FILTER (WHERE status IN ('present', 'late', 'half'))::int AS present, count(*) FILTER (WHERE status = 'late')::int AS late

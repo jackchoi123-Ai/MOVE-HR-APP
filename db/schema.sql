@@ -196,3 +196,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS staff_mit_free ON staff ((substring(staff_no f
 -- ---------- Full name + nickname (migration 004) ----------
 -- name = full name (IC / passport); nickname = what the other MOVE systems print on quotations, invoices and reports (with the Staff ID)
 ALTER TABLE staff ADD COLUMN IF NOT EXISTS nickname text;
+
+-- 005: new-staff registration — Save draft → Submit → HOD / Master Admin approves (Staff ID issued at approval).
+-- Only reg_status = 'approved' rows are in the staff list, payroll and the other MOVE apps. 'deleted' keeps the record and number.
+ALTER TABLE staff ALTER COLUMN staff_no DROP NOT NULL;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS reg_status text NOT NULL DEFAULT 'approved';
+ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_reg_status_check;
+ALTER TABLE staff ADD CONSTRAINT staff_reg_status_check CHECK (reg_status IN ('draft', 'submitted', 'approved', 'rejected', 'deleted'));
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS reg_kind text;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS reg_note text;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS submitted_by text;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS submitted_at timestamptz;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS approved_by text;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS approved_at timestamptz;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS deleted_by text;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS deleted_reason text;
+ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_no_when_approved;
+ALTER TABLE staff ADD CONSTRAINT staff_no_when_approved CHECK (reg_status NOT IN ('approved', 'deleted') OR staff_no IS NOT NULL);

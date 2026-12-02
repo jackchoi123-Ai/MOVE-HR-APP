@@ -100,7 +100,7 @@ async function reportsTo(me, level, want) {
 async function staffNoFor(v, userId) {
   const sid = str(v, 20).toUpperCase();
   if (!sid) throw new Err('t_sidneed');
-  const s = (await sql`SELECT status FROM staff WHERE staff_no = ${sid}`)[0];
+  const s = (await sql`SELECT status FROM staff WHERE staff_no = ${sid} AND reg_status = 'approved'`)[0];
   if (!s) throw new Err('t_sidunknown');
   if (s.status === 'resigned') throw new Err('t_sidresigned');
   const u = (await sql`SELECT username FROM users WHERE staff_no = ${sid} AND id IS DISTINCT FROM ${userId}`)[0];
@@ -108,6 +108,13 @@ async function staffNoFor(v, userId) {
   return sid;
 }
 // functions switched on for a user below HOD; null = the level's defaults
+const isBoss = me => me.role === 'MA' || me.role === 'HOD';
+// Editing or deleting someone in the staff list needs the signed-in HOD / Master Admin's own password
+async function checkPw(me, pw) {
+  const u = (await sql`SELECT password_hash FROM users WHERE id = ${me.id}`)[0];
+  if (!pw || !u || !(await bcrypt.compare(String(pw), u.password_hash))) throw new Err('t_pw');
+}
+
 function funcsOf(level, list) {
   if (level === 'HOD' || !Array.isArray(list)) return null;
   return [...new Set(list.map(String))].filter(f => FUNCS.includes(f));
@@ -115,42 +122,53 @@ function funcsOf(level, list) {
 
 const A = {
   // ----- staff -----
+  // New staff go through a registration: Save draft → Submit → HOD / Master Admin approves (the Staff ID is issued then).
+  // Only approved people appear in the staff list, payroll and the other MOVE apps.
+  // Salary, allowance and bank details are kept out of this form — they are set in Payroll → Staff list (staffPayEdit).
   async staffSave(me, b) {
     need(me, 'staff');
+    const submit = b.mode === 'submit';
     // name = full name (as on IC / passport); nickname = what every other MOVE system prints on quotations, invoices and reports
     const name = str(b.name, 120); if (!name) throw new Err('t_missing');
-    const nickname = str(b.nick, 40); if (!nickname) throw new Err('t_nick');
-    const dept = str(b.dept, 40).toUpperCase(); if (!DEPTS.includes(dept)) throw new Err('t_missing');
+    const nickname = opt(b.nick, 40);
+    const deptIn = str(b.dept, 40).toUpperCase();
+    const kind = KINDS.includes(b.kind) ? b.kind : null;
     const pick = (v, list, d) => (list.includes(v) ? v : d);
     const f = {
-      name, nickname, dept, position: opt(b.pos, 80), reports_to: opt(b.to, 20),
+      name, nickname, dept: DEPTS.includes(deptIn) ? deptIn : 'ADMINISTRATION', position: opt(b.pos, 80), reports_to: opt(b.to, 20),
       ic_no: opt(b.ic, 30), dob: optDate(b.dob), gender: pick(b.gender, ['M', 'F'], null),
       nationality: pick(b.nat, ['MY', 'PR', 'FW'], 'MY'), marital: pick(b.marital, ['single', 'married_nw', 'married_w'], 'single'),
       children: Math.min(20, Math.max(0, parseInt(b.children) || 0)),
       phone: opt(b.phone, 40), email: opt(b.email, 120), address: opt(b.address, 300), emergency: opt(b.emergency, 200),
-      emp_type: b.kind === 'F' ? 'freelance' : pick(b.type, ['perm', 'contract', 'part', 'intern', 'freelance'], 'perm'), status: pick(b.status, ['probation', 'active', 'resigned'], 'probation'),
+      emp_type: kind === 'F' ? 'freelance' : pick(b.type, ['perm', 'contract', 'part', 'intern', 'freelance'], 'perm'), status: pick(b.status, ['probation', 'active', 'resigned'], 'probation'),
       join_date: optDate(b.join), confirm_date: optDate(b.confirm), end_date: optDate(b.end),
       epf_no: opt(b.epf, 30), socso_no: opt(b.socso, 30), tax_no: opt(b.tax, 30), notes: opt(b.notes, 1000),
       al_days: b.al === '' || b.al == null ? null : Math.min(60, Math.max(0, parseInt(b.al) || 0)),
     };
-    if (f.status === 'resigned' && !f.end_date) throw new Err('t_enddate');
-    const payF = can(me, 'pay_edit') ? { basic: money(b.basic), allowance: money(b.allowance), bank_name: opt(b.bank, 60), bank_acc: opt(b.acc, 40) } : null;
-    if (b.id) {
-      const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
-      if (!s) throw new Err('t_stale');
-      const v = { ...f, ...(payF || {}) };
+    const full = () => {
+      if (!nickname) throw new Err('t_nick');
+      if (!DEPTS.includes(deptIn) || !kind) throw new Err('t_missing');
+      if (f.status === 'resigned' && !f.end_date) throw new Err('t_enddate');
+    };
+    const s = b.id ? (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0] : null;
+    if (b.id && (!s || s.reg_status === 'deleted')) throw new Err('t_stale');
+
+    // ----- editing someone already in the staff list: HOD / Master Admin only, with their own password -----
+    if (s && s.reg_status === 'approved') {
+      if (!isBoss(me)) throw new Err('t_denied');
+      await checkPw(me, b.pw);
+      full();
+      const v = f;
       await sql`UPDATE staff SET name = ${v.name}, nickname = ${v.nickname}, dept = ${v.dept}, position = ${v.position}, reports_to = ${v.reports_to}, ic_no = ${v.ic_no}, dob = ${v.dob},
         gender = ${v.gender}, nationality = ${v.nationality}, marital = ${v.marital}, children = ${v.children}, phone = ${v.phone}, email = ${v.email},
         address = ${v.address}, emergency = ${v.emergency}, emp_type = ${v.emp_type}, status = ${v.status}, join_date = ${v.join_date},
         confirm_date = ${v.confirm_date}, end_date = ${v.end_date}, epf_no = ${v.epf_no}, socso_no = ${v.socso_no}, tax_no = ${v.tax_no},
-        notes = ${v.notes}, al_days = ${v.al_days},
-        basic = ${payF ? v.basic : s.basic}, allowance = ${payF ? v.allowance : s.allowance}, bank_name = ${payF ? v.bank_name : s.bank_name},
-        bank_acc = ${payF ? v.bank_acc : s.bank_acc}, updated_at = now() WHERE id = ${s.id}`;
+        notes = ${v.notes}, al_days = ${v.al_days}, updated_at = now() WHERE id = ${s.id}`;
       const ch = [];
-      let newNo = withKind(s.staff_no, b.kind);
+      let newNo = withKind(s.staff_no, kind);
       if (newNo === null) {
         // moving into or out of freelance: a new number from the other series (the old one is kept in the audit trail)
-        newNo = (await withNextStaffNo(b.kind, async no => (await sql`UPDATE staff SET staff_no = ${no} WHERE id = ${s.id} RETURNING id`)[0]?.id)).no;
+        newNo = (await withNextStaffNo(kind, async no => (await sql`UPDATE staff SET staff_no = ${no} WHERE id = ${s.id} RETURNING id`)[0]?.id)).no;
       }
       if (newNo !== s.staff_no) {
         await sql`UPDATE staff SET staff_no = ${newNo} WHERE id = ${s.id}`;
@@ -158,33 +176,103 @@ const A = {
         await sql`UPDATE users SET staff_no = ${newNo} WHERE staff_no = ${s.staff_no}`;
         ch.push(`${s.staff_no} → ${newNo}`);
       }
-      if (payF && (Number(s.basic) !== v.basic || Number(s.allowance) !== v.allowance)) ch.push(`salary ${s.basic}+${s.allowance} → ${v.basic}+${v.allowance}`);
-      if (s.status !== v.status) ch.push(`${s.status} → ${v.status}`);
-      if ((s.nickname || '') !== v.nickname) ch.push(`nickname ${s.nickname || '—'} → ${v.nickname}`);
-      await audit(me.username, 'Edited staff', `${s.staff_no} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ''}`);
+      const label = { name: 'full name', nickname: 'nickname', dept: 'dept', position: 'position', status: 'status', phone: 'phone', email: 'email', ic_no: 'IC', join_date: 'join date', end_date: 'end date' };
+      for (const [k, l] of Object.entries(label)) {
+        const was = s[k] instanceof Date ? dd(s[k]) : s[k] ?? '', now = v[k] ?? '';
+        if (String(was) !== String(now)) ch.push(`${l}: ${was || '—'} → ${now || '—'}`);
+      }
+      await audit(me.username, 'Edited staff (password confirmed)', `${newNo} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ' · no field changed'}`);
       // HR is the source: send the updated details to this person's accounts in the other MOVE apps
       const pushed = await pushStaff(sql, (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0]);
       return { ok: true, id: s.id, pushed };
     }
-    let no = str(b.no, 20).toUpperCase();
-    if (no && !/^[A-Z0-9][A-Z0-9-]{1,19}$/.test(no)) throw new Err('t_nofmt');
-    const v = { ...f, basic: payF?.basic ?? 0, allowance: payF?.allowance ?? 0, bank_name: payF?.bank_name ?? null, bank_acc: payF?.bank_acc ?? null };
-    const ins = async no => (await sql`INSERT INTO staff (staff_no, name, nickname, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
-        emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, basic, allowance, bank_name, bank_acc, created_by)
-      VALUES (${no}, ${v.name}, ${v.nickname}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
-        ${v.phone}, ${v.email}, ${v.address}, ${v.emergency}, ${v.emp_type}, ${v.status}, ${v.join_date}, ${v.confirm_date}, ${v.end_date},
-        ${v.epf_no}, ${v.socso_no}, ${v.tax_no}, ${v.notes}, ${v.al_days}, ${v.basic}, ${v.allowance}, ${v.bank_name}, ${v.bank_acc}, ${me.username})
-      ON CONFLICT (staff_no) DO NOTHING RETURNING id`)[0]?.id;
-    let id;
-    if (no) {
-      id = await ins(no);
-      if (!id) throw new Err('t_noexists');
+
+    // ----- a registration (new staff): draft, or sent back after rejection -----
+    if (s && s.reg_status === 'submitted' && !isBoss(me)) throw new Err('t_regwait');
+    if (s && !isBoss(me) && s.created_by !== me.username) throw new Err('t_denied');
+    if (submit) full();
+    const st = submit ? 'submitted' : 'draft';
+    let id = s?.id;
+    if (s) {
+      const v = f;
+      await sql`UPDATE staff SET name = ${v.name}, nickname = ${v.nickname}, dept = ${v.dept}, position = ${v.position}, reports_to = ${v.reports_to}, ic_no = ${v.ic_no}, dob = ${v.dob},
+        gender = ${v.gender}, nationality = ${v.nationality}, marital = ${v.marital}, children = ${v.children}, phone = ${v.phone}, email = ${v.email},
+        address = ${v.address}, emergency = ${v.emergency}, emp_type = ${v.emp_type}, status = ${v.status}, join_date = ${v.join_date},
+        confirm_date = ${v.confirm_date}, end_date = ${v.end_date}, epf_no = ${v.epf_no}, socso_no = ${v.socso_no}, tax_no = ${v.tax_no},
+        notes = ${v.notes}, al_days = ${v.al_days}, reg_kind = ${kind}, reg_status = ${st},
+        submitted_by = ${submit ? me.username : s.submitted_by}, submitted_at = ${submit ? new Date() : s.submitted_at}, updated_at = now() WHERE id = ${s.id}`;
     } else {
-      // next company-wide number, e.g. MIT-B0006
-      ({ id, no } = await withNextStaffNo(KINDS.includes(b.kind) ? b.kind : 'B', ins));
+      const v = f;
+      id = (await sql`INSERT INTO staff (staff_no, name, nickname, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
+          emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, created_by, reg_status, reg_kind, submitted_by, submitted_at)
+        VALUES (NULL, ${v.name}, ${v.nickname}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
+          ${v.phone}, ${v.email}, ${v.address}, ${v.emergency}, ${v.emp_type}, ${v.status}, ${v.join_date}, ${v.confirm_date}, ${v.end_date},
+          ${v.epf_no}, ${v.socso_no}, ${v.tax_no}, ${v.notes}, ${v.al_days}, ${me.username}, ${st}, ${kind},
+          ${submit ? me.username : null}, ${submit ? new Date() : null})
+        RETURNING id`)[0].id;
     }
-    await audit(me.username, 'Added staff', `${no} · ${v.name} · ${v.dept}`);
-    return { ok: true, id };
+    await audit(me.username, submit ? 'Submitted new staff for approval' : 'Saved new staff draft', `#${id} · ${name}${nickname ? ` (${nickname})` : ''} · ${f.dept}${kind ? ' · ' + kind : ''}`);
+    return { ok: true, id, reg: st };
+  },
+  // the password box in front of Edit: checked here first so the form only opens for the right person
+  async pwCheck(me, b) {
+    if (!isBoss(me)) throw new Err('t_denied');
+    const s = (await sql`SELECT staff_no, name FROM staff WHERE id = ${Number(b.id)} AND reg_status = 'approved'`)[0];
+    if (!s) throw new Err('t_stale');
+    try { await checkPw(me, b.pw); } catch (e) { await audit(me.username, 'Wrong password to edit staff', `${s.staff_no} · ${s.name}`); throw e; }
+    await audit(me.username, 'Opened staff record for editing (password confirmed)', `${s.staff_no} · ${s.name}`);
+    return { ok: true };
+  },
+  async staffApprove(me, b) {
+    if (!isBoss(me)) throw new Err('t_denied');
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
+    if (!s || s.reg_status !== 'submitted') throw new Err('t_stale');
+    // the Staff ID is issued now, in approval order, so drafts and rejected forms never use up a number
+    const { no } = await withNextStaffNo(s.reg_kind || 'B', async no => (await sql`UPDATE staff SET staff_no = ${no}, reg_status = 'approved',
+      approved_by = ${me.username}, approved_at = now(), reg_note = NULL, updated_at = now() WHERE id = ${s.id} AND reg_status = 'submitted' RETURNING id`)[0]?.id);
+    await audit(me.username, 'Approved new staff', `${no} · ${s.name}${s.nickname ? ` (${s.nickname})` : ''} · ${s.dept} · submitted by ${s.submitted_by || s.created_by}`);
+    return { ok: true, no };
+  },
+  async staffReject(me, b) {
+    if (!isBoss(me)) throw new Err('t_denied');
+    const note = str(b.note, 300); if (!note) throw new Err('t_reason');
+    const r = (await sql`UPDATE staff SET reg_status = 'rejected', reg_note = ${note}, updated_at = now() WHERE id = ${Number(b.id)} AND reg_status = 'submitted' RETURNING name`)[0];
+    if (!r) throw new Err('t_stale');
+    await audit(me.username, 'Sent back new staff', `#${b.id} · ${r.name} · ${note}`);
+    return { ok: true };
+  },
+  // Delete: a draft or rejected form is removed by its writer or a HOD / Master Admin;
+  // someone in the staff list is taken off it (the record, Staff ID and payslips are kept) — HOD / Master Admin with their password
+  async staffDelete(me, b) {
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
+    if (!s || s.reg_status === 'deleted') throw new Err('t_stale');
+    if (s.reg_status !== 'approved') {
+      if (!isBoss(me) && !(can(me, 'staff') && s.created_by === me.username && s.reg_status !== 'submitted')) throw new Err('t_denied');
+      await sql`DELETE FROM staff WHERE id = ${s.id} AND reg_status <> 'approved'`;
+      await audit(me.username, 'Discarded new staff form', `#${s.id} · ${s.name} · was ${s.reg_status}`);
+      return { ok: true };
+    }
+    if (!isBoss(me)) throw new Err('t_denied');
+    try { await checkPw(me, b.pw); } catch (e) { await audit(me.username, 'Wrong password to delete staff', `${s.staff_no} · ${s.name}`); throw e; }
+    const reason = str(b.reason, 300); if (!reason) throw new Err('t_reason');
+    if ((await sql`SELECT 1 FROM users WHERE staff_no = ${s.staff_no} AND active`)[0]) throw new Err('t_hasuser');
+    await sql`UPDATE staff SET reg_status = 'deleted', deleted_by = ${me.username}, deleted_at = now(), deleted_reason = ${reason}, updated_at = now() WHERE id = ${s.id}`;
+    await audit(me.username, 'Deleted staff (password confirmed)', `${s.staff_no} · ${s.name}${s.nickname ? ` (${s.nickname})` : ''} · ${reason}`);
+    return { ok: true };
+  },
+  // Payroll → Staff list: salary, allowance and bank details
+  async staffPayEdit(me, b) {
+    need(me, 'pay_edit');
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)} AND reg_status = 'approved'`)[0];
+    if (!s) throw new Err('t_stale');
+    const v = { basic: money(b.basic), allowance: money(b.allowance), bank: opt(b.bank, 60), acc: opt(b.acc, 40) };
+    await sql`UPDATE staff SET basic = ${v.basic}, allowance = ${v.allowance}, bank_name = ${v.bank}, bank_acc = ${v.acc}, updated_at = now() WHERE id = ${s.id}`;
+    const ch = [];
+    if (Number(s.basic) !== v.basic) ch.push(`basic ${s.basic} → ${v.basic}`);
+    if (Number(s.allowance) !== v.allowance) ch.push(`allowance ${s.allowance} → ${v.allowance}`);
+    if ((s.bank_name || '') !== (v.bank || '') || (s.bank_acc || '') !== (v.acc || '')) ch.push('bank details changed');
+    await audit(me.username, 'Edited salary', `${s.staff_no} · ${s.name}${ch.length ? ' · ' + ch.join(' · ') : ' · no change'}`);
+    return { ok: true };
   },
 
   // Pull staff accounts from the other MOVE apps and link each to the person registered here (by the staff no. the app holds).
@@ -193,7 +281,7 @@ const A = {
   // "Sync to other MOVE apps" on one person: push their HR details to every account they have
   async staffPush(me, b) {
     need(me, 'staff');
-    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)} AND reg_status = 'approved'`)[0];
     if (!s) throw new Err('t_stale');
     const pushed = await pushStaff(sql, s);
     await audit(me.username, 'Sent staff details to other apps', `${s.staff_no} · ${pushed.map(p => `${p.app}: ${p.ok ? 'ok' : p.error}`).join(' · ') || 'no accounts'}`);
@@ -229,7 +317,7 @@ const A = {
     }
     // the Management App is not pulled, but its linked accounts get the HR details too
     const mApp = APPS.find(a => a.key === 'management');
-    const mAcc = await sql`SELECT a.username, s.* FROM staff_accounts a JOIN staff s ON s.id = a.staff_id WHERE a.app = 'management'`;
+    const mAcc = await sql`SELECT a.username, s.* FROM staff_accounts a JOIN staff s ON s.id = a.staff_id WHERE a.app = 'management' AND s.reg_status = 'approved'`;
     if (mApp && mAcc.length) {
       try {
         const r = await assignStaffNos({ ...mApp, url: mApp.url, assignPath: '/api/hr-staff' }, mAcc.map(x => ({ username: x.username, ...profileOf(x) })));
@@ -249,7 +337,7 @@ const A = {
     if (to < from) throw new Err('t_dates');
     const days = Number(b.days);
     if (!Number.isFinite(days) || days <= 0 || days * 2 !== Math.round(days * 2) || days > (Date.parse(to) - Date.parse(from)) / 864e5 + 1) throw new Err('t_days');
-    const s = (await sql`SELECT id, staff_no, name FROM staff WHERE id = ${sid}`)[0];
+    const s = (await sql`SELECT id, staff_no, name FROM staff WHERE id = ${sid} AND reg_status = 'approved'`)[0];
     if (!s) throw new Err('t_missing');
     const clash = await sql`SELECT 1 FROM leaves WHERE staff_id = ${sid} AND status IN ('pending', 'approved') AND from_date <= ${to}::date AND to_date >= ${from}::date
       AND NOT (days < 1 AND ${days} < 1 AND from_date = to_date)`;
@@ -297,7 +385,7 @@ const A = {
     await sql.query(`INSERT INTO attendance (staff_id, adate, time_in, time_out, status, ot_normal, ot_rest, ot_ph, note, updated_by, updated_at)
       SELECT x.s, x.d, x.i, x.o, x.st, x.n, x.r, x.p, x.note, $10, now()
       FROM unnest($1::int[], $2::date[], $3::time[], $4::time[], $5::text[], $6::numeric[], $7::numeric[], $8::numeric[], $9::text[]) x(s, d, i, o, st, n, r, p, note)
-      WHERE EXISTS (SELECT 1 FROM staff WHERE id = x.s)
+      WHERE EXISTS (SELECT 1 FROM staff WHERE id = x.s AND reg_status = 'approved')
       ON CONFLICT (staff_id, adate) DO UPDATE SET time_in = EXCLUDED.time_in, time_out = EXCLUDED.time_out, status = EXCLUDED.status,
         ot_normal = EXCLUDED.ot_normal, ot_rest = EXCLUDED.ot_rest, ot_ph = EXCLUDED.ot_ph, note = EXCLUDED.note, updated_by = EXCLUDED.updated_by, updated_at = now()`,
       [clean.map(r => r.sid), clean.map(r => r.d), clean.map(r => r.i), clean.map(r => r.o), clean.map(r => r.st),
@@ -315,7 +403,7 @@ const A = {
     const run = (await sql`INSERT INTO payroll_runs (month, created_by) VALUES (${m}, ${me.username})
       ON CONFLICT (month) DO UPDATE SET month = EXCLUDED.month RETURNING id, status`)[0];
     if (run.status === 'locked') throw new Err('payroll_locked');
-    const staff = await sql`SELECT * FROM staff WHERE (join_date IS NULL OR join_date <= ${end}::date)
+    const staff = await sql`SELECT * FROM staff WHERE reg_status = 'approved' AND (join_date IS NULL OR join_date <= ${end}::date)
       AND (end_date IS NULL OR end_date >= ${start}::date) AND (status <> 'resigned' OR end_date >= ${start}::date) ORDER BY staff_no`;
     const old = Object.fromEntries((await sql`SELECT staff_id, inputs, note FROM payslips WHERE run_id = ${run.id}`).map(p => [p.staff_id, p]));
     const missing = [], qs = [], keep = [];

@@ -97,6 +97,22 @@ t_stale:'这笔资料已有变动，请刷新',t_retry:'请再试一次',t_endda
 t_dates:'结束日期早于开始日期',t_days:'天数以 0.5 为单位，且不能超过日期范围',t_overlap:'这个人在这些日期已有请假',payroll_locked:'这个月的薪资已锁定',t_laterlocked:'请先解锁之后的月份',
 t_uformat:'用户名：3–40 个字母、数字或 . _ @ -',t_uexists:'用户名已被使用',t_pwshort:'密码至少 6 位',t_oldpw:'当前密码不正确',t_samepw:'新密码不能和现在的一样',
 t_reportsto:'请选择一位 HR 主管',t_hasteam:'这位主管还有在用的 HR 专员，请先转移或停用',session:'登录已过期，请重新登录'}};
+Object.assign(I.en,{del:'Delete',s_reg:'New staff & approvals',s_plist:'Staff list',s_pcalc:'Payroll Calculate & Submission',
+  saveDraft:'Save draft',submitReg:'Submit for approval',regHint:'Save a draft any time. When the form is complete, submit it — a HR HOD or Master Admin approves it and the Staff ID is issued then. Salary and bank details are entered in Payroll → Staff list after approval.',
+  rg_draft:'Draft',rg_submitted:'Waiting for approval',rg_rejected:'Sent back',regWait:'New staff waiting for approval',regNone:'No new-staff forms',regBy:'Prepared by',regSent:'Submitted',
+  regOk:'Approved · Staff ID {no}',regSentT:'Submitted for approval',regDraftT:'Draft saved',rejNote:'Why is it sent back? (shown to the person who prepared it)',open:'Open',discard:'Discard',
+  pwAskEdit:'Enter your password to edit this staff record',pwAskDel:'Enter your password to delete this staff record',delReason:'Reason for deleting',delNote:'The person is taken off the staff list. The record, Staff ID, payslips and audit trail are kept. Their HR login must be closed first.',
+  confirm2:'Continue',secStat:'Statutory numbers',payInPlist:'Salary and bank details are kept in Payroll → Staff list.',approvedBy:'Approved by',preparedBy:'Prepared by',
+  staffRec:'STAFF RECORD',plistHint:'Salary, allowance and bank account for each person in the staff list. Payroll Calculate uses these figures.',payEdit:'Salary & bank',noPayEdit:'Only people with the "Edit salary" function can change these.',
+  t_pw:'Password is not correct',t_reason:'Please enter a reason',t_regwait:'This form is waiting for approval — only a HR HOD or Master Admin can change it now',t_hasuser:'This person still has an active HR login — close it in Users first'});
+Object.assign(I.zh,{del:'删除',s_reg:'新员工登记与审批',s_plist:'员工薪资名单',s_pcalc:'薪资计算与提交',
+  saveDraft:'保存草稿',submitReg:'提交审批',regHint:'可以随时保存草稿。资料填写完毕后提交 —— 由 HR 主管 (HOD) 或 Master Admin 批准，批准时才发出 Staff ID。薪资和银行资料在批准后到「薪资 → 员工薪资名单」填写。',
+  rg_draft:'草稿',rg_submitted:'等待批准',rg_rejected:'已退回',regWait:'等待批准的新员工',regNone:'没有新员工登记',regBy:'填写人',regSent:'提交时间',
+  regOk:'已批准 · Staff ID {no}',regSentT:'已提交审批',regDraftT:'草稿已保存',rejNote:'退回原因（填写人会看到）',open:'打开',discard:'删除草稿',
+  pwAskEdit:'请输入你的密码以编辑这位员工的资料',pwAskDel:'请输入你的密码以删除这位员工',delReason:'删除原因',delNote:'这个人会从员工名单移除。档案、Staff ID、薪资单和审计记录都会保留。他的 HR 登录账号必须先停用。',
+  confirm2:'继续',secStat:'法定缴款编号',payInPlist:'薪资和银行资料在「薪资 → 员工薪资名单」管理。',approvedBy:'批准人',preparedBy:'填写人',
+  staffRec:'员工资料',plistHint:'员工名单里每个人的底薪、津贴和银行账号。薪资计算会使用这些数字。',payEdit:'薪资与银行',noPayEdit:'只有拥有「修改薪资」功能的人可以修改。',
+  t_pw:'密码不正确',t_reason:'请填写原因',t_regwait:'这份登记正在等待批准 —— 现在只有 HR 主管或 Master Admin 可以修改',t_hasuser:'这个人还有在用的 HR 登录账号 —— 请先在「用户」里停用'});
 let lang='en';try{lang=localStorage.getItem('mhr-lang')||'en'}catch(x){}
 const T=(k,v)=>{let s=(I[lang][k]??I.en[k]??k);if(v)for(const x in v)s=s.replaceAll('{'+x+'}',v[x]);return s};
 const $=id=>document.getElementById(id);
@@ -155,15 +171,18 @@ function enter(){
   render();
   if(me.mustChange&&!M.classList.contains('on'))pwForm(true);
 }
-const TABS=()=>[['dash'],['staff','staff'],['leave','leave'],['att','att'],['pay','pay'],['users','users'],['set','settings'],['audit','audit']].filter(t=>!t[1]||can(t[1])).map(t=>t[0]);
-const SUBS={leave:['records','bal'],att:['day','month','import']};
+const TABS=()=>[['dash'],['staff','staff'],['leave','leave'],['att','att'],['pay','pay|pay_edit'],['users','users'],['set','settings'],['audit','audit']].filter(t=>!t[1]||t[1].split('|').some(can)).map(t=>t[0]);
+const SUBS={staff:()=>['list','reg'],leave:['records','bal'],att:['day','month','import'],pay:()=>can('pay')?['plist','pcalc']:['plist']};
+const SUBI={list:'👥 ',reg:'📝 ',plist:'👥 ',pcalc:'🧮 '};
+const boss=()=>me.role==='MA'||me.role==='HOD';
+const regWaiting=()=>(D.regs||[]).filter(r=>r.reg==='submitted').length;
 function render(){
   if(!TABS().includes(tab))tab='dash';
   const pend=D.leaves.filter(l=>l.status==='pending').length;
-  $('nav').innerHTML=TABS().map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='users'&&me.role==='MA'?T('t_admin'):T('t_'+t)}${(t==='dash'||t==='leave')&&pend&&can('leave_ok')?`<span class="badge">${pend}</span>`:''}</button>`).join('');
-  const subs=SUBS[tab];let s=subs?(sub[tab]=subs.includes(sub[tab])?sub[tab]:subs[0]):null;
-  $('main').innerHTML=(subs?`<div class="subtabs">${subs.map(x=>`<button data-sub="${x}" class="${x===s?'on':''}">${T('s_'+x)}</button>`).join('')}</div>`:'')+'<div id="view"></div>';
-  ({dash:vDash,staff:vStaff,leave:s==='bal'?vBal:vLeave,att:s==='month'?vAttMonth:s==='import'?vImport:vAttDay,pay:vPay,users:vUsers,set:vSet,audit:vAudit}[tab])();
+  $('nav').innerHTML=TABS().map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='users'&&me.role==='MA'?T('t_admin'):T('t_'+t)}${(t==='dash'||t==='leave')&&pend&&can('leave_ok')?`<span class="badge">${pend}</span>`:''}${t==='staff'&&boss()&&regWaiting()?`<span class="badge">${regWaiting()}</span>`:''}</button>`).join('');
+  const subs=typeof SUBS[tab]==='function'?SUBS[tab]():SUBS[tab];let s=subs?(sub[tab]=subs.includes(sub[tab])?sub[tab]:subs[0]):null;
+  $('main').innerHTML=(subs?`<div class="subtabs">${subs.map(x=>`<button data-sub="${x}" class="${x===s?'on':''}">${SUBI[x]||''}${T('s_'+x)}${x==='reg'&&regWaiting()?`<span class="badge">${regWaiting()}</span>`:''}</button>`).join('')}</div>`:'')+'<div id="view"></div>';
+  ({dash:vDash,staff:s==='reg'?vReg:vStaff,leave:s==='bal'?vBal:vLeave,att:s==='month'?vAttMonth:s==='import'?vImport:vAttDay,pay:s==='pcalc'?vPay:vPList,users:vUsers,set:vSet,audit:vAudit}[tab])();
 }
 const view=h=>{$('view').innerHTML=h};
 
@@ -196,6 +215,7 @@ function vDash(){
   const prob=act.filter(s=>s.status==='probation'&&s.confirm&&s.confirm<=addD(t,30));
   view(`<div class="kpis"><div class="kpi"><span>${T('k_active')}</span><b>${act.length}</b>${nFree?`<span>+ ${nFree} ${T('k_freelance')}</span>`:''}</div><div class="kpi"><span>${T('k_onleave')}</span><b>${ol.length}</b></div>
   <div class="kpi"><span>${T('k_pending')}</span><b>${pend.length}</b></div><div class="kpi"><span>${T('k_payroll')}</span><b>${run?`RM ${fmt(run.net)}`:'—'}</b>${run?`<span>${run.month} · ${T('st_'+run.status)}</span>`:''}</div></div>
+  ${boss()&&regWaiting()?`<div class="card"><h2>${T('regWait')}</h2>${regRows(D.regs.filter(r=>r.reg==='submitted'))}</div>`:''}
   <div class="card"><h2>${T('pend')}</h2>${pend.length?leaveRows(pend,1):`<p class="empty">${T('none')}</p>`}</div>
   <div class="card"><h2>${T('k_onleave')}</h2>${ol.length?leaveRows(ol):empty()}</div>
   <div class="card"><h2>${T('upcoming')}</h2>${up.length?leaveRows(up):empty()}</div>
@@ -215,25 +235,29 @@ function vStaff(){
   <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div>
   <div><select id="stdept"><option value="">${T('all')} · ${T('dept')}</option>${opts(DEPTS,st.dept)}</select></div>
   <div><select id="ststat">${opts(['act','probation','active','resigned','all'],st.status,x=>x==='act'?T('st_active')+' + '+T('st_probation'):x==='all'?T('all'):T('st_'+x))}</select></div></div>
-  ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('src')}</th><th>${T('status')}</th></tr></thead><tbody>
+  ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
   ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:`<div class="flag">${T('noNick')}</div>`}</td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
-  <td>${s.src==='manual'?T('src_manual'):`↻ ${srcLab(s.src)}`}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
-  <td>${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}</td></tr>`).join('')}</tbody></table>`:empty()}`);
+  <td>${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
+  <td><div class="acts"><button class="sm ghost" data-stv="${s.id}">${T('view')}</button>${boss()?`<button class="sm ghost" data-ste="${s.id}">${T('edit')}</button><button class="sm danger" data-std="${s.id}">${T('del')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:empty()}`);
   $('stAdd').onclick=()=>staffForm();
-  $('stXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax','Source'],
-    ...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax,s.src])],'MOVE staff '+today());
+  $('stXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','EPF','SOCSO','Tax'],
+    ...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.epf,s.socso,s.tax])],'MOVE staff '+today());
   if($('syncBtn'))$('syncBtn').onclick=async e=>{e.target.disabled=true;e.target.textContent=T('syncing');const r=await api('staffSync',{});
     if(r){toast(r.result.map(x=>x.error?T('syncErr',{app:srcLab(x.app)}):T('syncRes',{app:srcLab(x.app),u:x.upd})+(x.unreg&&x.unreg.length?' · '+T('syncUnreg',{n:x.unreg.length,who:x.unreg.join(', ')}):'')).join(' · '),r.result.some(x=>x.error));await load()}else render()};
 }
-function staffForm(id){
-  const s=id?D.staff.find(x=>x.id===id):{status:'probation',type:'perm',nat:'MY',marital:'single',children:0,dept:'ADMINISTRATION'};
-  const pe=can('pay_edit'),ro=!can('staff'),y=today().slice(0,4);
+// One form for new-staff registrations (draft → submit) and for editing someone in the staff list (HOD / MA, password already given)
+function staffForm(id,pw){
+  const reg=id?(D.regs||[]).find(x=>x.id===id):null,s=reg||(id?D.staff.find(x=>x.id===id):{status:'probation',type:'perm',nat:'MY',marital:'single',children:0,dept:'ADMINISTRATION'});
+  const approved=!!id&&!reg,y=today().slice(0,4);
+  const mine=!reg||boss()||(reg.by===me.u&&reg.reg!=='submitted');
+  const ro=approved?!pw:!can('staff')||!mine;
   const people=D.staff.filter(x=>x.status!=='resigned'&&x.id!==id).map(x=>x.no);
-  const bal=id?['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return `<tr><td>${T('lt_'+k)}</td><td class="n">${e}</td><td class="n">${u}</td><td class="n ${e-u<0?'neg':''}">${e-u}</td></tr>`}).join('')+`<tr><td>${T('lt_UL')}</td><td class="n">—</td><td class="n">${takenOf(s.id,'UL',y)}</td><td class="n">—</td></tr>`:'';
-  modal(`<div class="phead"><h2>${id?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':T('addStaff')}</h2>${id&&s.src!=='manual'?pill('',`↻ ${srcLab(s.src)}`):''}</div>
-  ${id&&s.src!=='manual'?`<p class="note">${T('syncNote',{app:srcLab(s.src)})}</p>`:''}
+  const curKind=reg?reg.kind||'B':(s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B';
+  const bal=approved?['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return `<tr><td>${T('lt_'+k)}</td><td class="n">${e}</td><td class="n">${u}</td><td class="n ${e-u<0?'neg':''}">${e-u}</td></tr>`}).join('')+`<tr><td>${T('lt_UL')}</td><td class="n">—</td><td class="n">${takenOf(s.id,'UL',y)}</td><td class="n">—</td></tr>`:'';
+  modal(`<div class="phead"><h2>${approved?esc(s.name)+' <span class="hint">'+esc(s.no)+'</span>':reg?esc(s.name):T('addStaff')}</h2>${reg?regPill(reg):''}</div>
+  ${!approved?`<p class="note">${T('regHint')}</p>`:''}${reg&&reg.reg==='rejected'&&reg.note?`<p class="note flag">${T('rg_rejected')}: ${esc(reg.note)}</p>`:''}
   <div class="sec">${T('secPersonal')}</div><div class="grid">
-  ${id?'':fld('fno',T('staffNo'),'', 'text',`placeholder="${esc(T('noAuto'))}"`)}${!id||/^MIT-[CMBITF]/.test(s.no||'')?sel('fkind',T('kind'),['C','M','B','I','T','F'],(s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B',x=>T('k_'+x)):''}${fld('fname',T('fullName')+' *',s.name)}${fld('fnick',T('nick')+' *',s.nick,'text','maxlength="40"')}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
+  ${!approved||/^MIT-[CMBITF]/.test(s.no||'')?sel('fkind',T('kind')+' *',['C','M','B','I','T','F'],curKind,x=>T('k_'+x)):''}${fld('fname',T('fullName')+' *',s.name)}${fld('fnick',T('nick')+' *',s.nick,'text','maxlength="40"')}${fld('fic',T('ic'),s.ic)}${fld('fdob',T('dob'),s.dob,'date')}
   ${sel('fgen',T('gender'),['','M','F'],s.gender,x=>x?T('g_'+x):'—')}${sel('fnat',T('nat'),['MY','PR','FW'],s.nat,x=>T('nat_'+x))}
   ${sel('fmar',T('marital'),['single','married_nw','married_w'],s.marital,x=>T('mar_'+x))}${fld('fkid',T('children'),s.children,'number','min="0" max="20"')}
   ${fld('fphone',T('phone'),s.phone,'tel')}${fld('femail',T('email'),s.email,'email')}${fld('faddr',T('address'),s.address)}${fld('femg',T('emergency'),s.emergency)}</div>
@@ -241,20 +265,76 @@ function staffForm(id){
   ${sel('fdept',T('dept')+' *',DEPTS,s.dept)}${fld('fpos',T('pos'),s.pos)}${sel('fto',T('reportsTo'),['',...people],s.to,x=>x?x+' · '+(byNo(x)?.name||''):'—')}
   ${sel('ftype',T('empType'),['perm','contract','part','intern','freelance'],s.type,x=>T('ty_'+x))}${sel('fstat',T('status'),['probation','active','resigned'],s.status,x=>T('st_'+x))}
   ${fld('fjoin',T('join'),s.join,'date')}${fld('fconf',T('confirm'),s.confirm,'date')}${fld('fend',T('endDate'),s.end,'date')}${fld('fal',T('alOverride'),s.al,'number','min="0" max="60"')}</div>
-  <div class="sec">${T('secPay')}</div>${pe?'':`<p class="hint">${T('payLocked')}</p>`}<div class="grid">
-  ${fld('fbasic',T('basic'),s.basic??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}${fld('fallow',T('allowance'),s.allowance??0,'number',`min="0" step="0.01" ${pe?'':'disabled'}`)}
-  ${fld('fbank',T('bank'),s.bank,'text',pe?'':'disabled')}${fld('facc',T('acc'),s.acc,'text',pe?'':'disabled')}
-  ${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
+  <div class="sec">${T('secStat')}</div><p class="hint">${T('payInPlist')}</p><div class="grid">${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
   <div style="margin-top:14px"><label for="fnotes">${T('notes')}</label><textarea id="fnotes">${esc(s.notes||'')}</textarea></div>
-  ${id?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
-  <div class="foot"><button class="ghost" data-x>${T('close')}</button>${id&&!ro?`<button class="ghost" id="fpush" title="${esc(T('pushHint'))}">↻ ${T('pushBtn')}</button>`:''}${ro?'':`<button id="fsave">${T('save')}</button>`}</div>`,true);
-  if(ro)return;
-  if($('fpush'))$('fpush').onclick=async e=>{e.target.disabled=true;const r=await api('staffPush',{id});e.target.disabled=false;if(r)pushToast(r.pushed)};
-  $('fsave').onclick=async()=>{const r=await api('staffSave',{id,no:v('fno'),kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
+  ${approved?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
+  <div class="foot"><button class="ghost" data-x>${T('close')}</button>${approved&&pw?`<button class="ghost" id="fpush" title="${esc(T('pushHint'))}">↻ ${T('pushBtn')}</button><button id="fsave">${T('save')}</button>`:''}
+  ${!approved&&!ro?`<button class="ghost" id="fdraft">${T('saveDraft')}</button><button id="fsubmit">${T('submitReg')}</button>`:''}${reg&&reg.reg==='submitted'&&boss()?`<button class="ghost" data-rno="${reg.id}">${T('reject')}</button><button data-rok="${reg.id}">${T('approve')}</button>`:''}</div>`,true);
+  if(ro){M.querySelectorAll('.box input,.box select,.box textarea').forEach(x=>x.disabled=true);return}
+  const body=mode=>({id,pw,mode,kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
-    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),basic:v('fbasic'),allowance:v('fallow'),bank:v('fbank'),acc:v('facc'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
-    if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
+    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
+  if($('fpush'))$('fpush').onclick=async e=>{e.target.disabled=true;const r=await api('staffPush',{id});e.target.disabled=false;if(r)pushToast(r.pushed)};
+  if($('fsave'))$('fsave').onclick=async()=>{const r=await api('staffSave',body('edit'));if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
+  const go=mode=>async()=>{const r=await api('staffSave',body(mode));if(r){M.classList.remove('on');toast(T(mode==='submit'?'regSentT':'regDraftT'));sub.staff='reg';tab='staff';load()}};
+  if($('fdraft'))$('fdraft').onclick=go('draft');
+  if($('fsubmit'))$('fsubmit').onclick=go('submit');
 }
+// HOD / Master Admin: password before Edit or Delete (checked by the server; both are written to the audit trail)
+function pwGate(id,del){const s=D.staff.find(x=>x.id===id);if(!s)return;
+  modal(`<h2>${T(del?'pwAskDel':'pwAskEdit')}</h2><p class="hint">${esc(s.no)} · ${esc(s.name)}${s.nick?' ('+esc(s.nick)+')':''}</p>
+  ${del?`<p class="note">${T('delNote')}</p>`:''}<div class="grid" style="margin-top:12px">${fld('gpw',T('password'),'','password','autocomplete="current-password"')}${del?fld('greason',T('delReason'),''):''}</div>
+  <div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="ggo" class="${del?'danger':''}">${T(del?'del':'confirm2')}</button></div>`);
+  const go=async()=>{const pw=$('gpw').value;if(!pw)return toast(T('t_pw'),1);
+    if(del){if(!v('greason'))return toast(T('t_reason'),1);if(await api('staffDelete',{id,pw,reason:v('greason')})){M.classList.remove('on');toast(T('t_saved'));load()}return}
+    if(await api('pwCheck',{pw,id}))staffForm(id,pw)};
+  $('ggo').onclick=go;$('gpw').onkeydown=e=>{if(e.key==='Enter'&&!del)go()}}
+// read-only record (no salary) with an A4 print
+function staffSheet(s){const c=D.company||{},row=(a,b)=>`<tr><th>${esc(a)}</th><td>${esc(b??'')||'—'}</td></tr>`,y=today().slice(0,4);
+  return `<div class="a4"><div class="a4h"><div><b style="font-size:15px">${esc(c.name||'MOVE INDUSTRIAL TECHNOLOGY SDN BHD')}</b>${c.reg?`<div>${esc(c.reg)}</div>`:''}${c.address?`<div>${esc(c.address)}</div>`:''}</div>
+  <div style="text-align:right"><b style="font-size:15px">${T('staffRec')}</b><div class="code" style="font-size:14px">${esc(s.no)}</div><div>${today()}</div></div></div>
+  <h3>${T('secPersonal')}</h3><table class="kv">${row(T('fullName'),s.name)}${row(T('nick'),s.nick)}${row(T('kind'),T('k_'+((s.no||'').match(/^MIT-([CMBITF])/)?.[1]||'B')))}${row(T('ic'),s.ic)}${row(T('dob'),s.dob)}${row(T('gender'),s.gender?T('g_'+s.gender):'')}
+  ${row(T('nat'),T('nat_'+s.nat))}${row(T('marital'),T('mar_'+s.marital))}${row(T('children'),String(s.children??0))}${row(T('phone'),s.phone)}${row(T('email'),s.email)}${row(T('address'),s.address)}${row(T('emergency'),s.emergency)}</table>
+  <h3>${T('secJob')}</h3><table class="kv">${row(T('dept'),s.dept)}${row(T('pos'),s.pos)}${row(T('reportsTo'),s.to?s.to+' · '+(byNo(s.to)?.name||''):'')}${row(T('empType'),T('ty_'+s.type))}${row(T('status'),T('st_'+s.status))}
+  ${row(T('join'),s.join)}${row(T('confirm'),s.confirm)}${row(T('endDate'),s.end)}</table>
+  <h3>${T('secStat')}</h3><table class="kv">${row(T('epf'),s.epf)}${row(T('socso'),s.socso)}${row(T('tax'),s.tax)}</table>
+  <h3>${T('secLeave')} ${y}</h3><table class="kv">${['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return row(T('lt_'+k),`${T('entitled')} ${e} · ${T('taken')} ${u} · ${T('left')} ${e-u}`)}).join('')}</table>
+  ${s.notes?`<h3>${T('notes')}</h3><p style="white-space:pre-wrap">${esc(s.notes)}</p>`:''}
+  <p class="hint" style="margin-top:16px">${T('preparedBy')}: ${esc(uname(s.madeBy)||'—')} · ${T('approvedBy')}: ${esc(uname(s.okBy)||'—')}${s.okAt?' · '+esc(s.okAt):''}</p></div>`}
+function staffView(id){const s=D.staff.find(x=>x.id===id);if(!s)return;
+  modal(`<div class="phead" style="margin-bottom:8px"><div class="acts" style="margin-left:auto">${boss()?`<button class="ghost sm" data-ste="${id}">${T('edit')}</button>`:''}<button id="vprint">🖨 ${T('print')} (A4)</button></div></div>${staffSheet(s)}
+  <div class="foot"><button class="ghost" data-x>${T('close')}</button></div>`,true);
+  $('vprint').onclick=()=>{$('print').innerHTML=staffSheet(s);window.print()}}
+/* ---------- new staff registrations ---------- */
+const regPill=r=>pill(r.reg==='submitted'?'draft':r.reg==='rejected'?'overdue':'void',T('rg_'+r.reg));
+function regRows(list){return `<table class="stack"><thead><tr><th>${T('name')}</th><th>${T('dept')}</th><th>${T('kind')}</th><th>${T('regBy')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>${list.map(r=>`<tr>
+  <td><b>${esc(r.name)}</b>${r.nick?`<div class="hint">${esc(r.nick)}</div>`:''}</td><td>${esc(r.dept)}</td><td>${r.kind?T('k_'+r.kind):'—'}</td><td>${esc(uname(r.by))}${r.subAt?`<div class="hint">${T('regSent')} ${esc(r.subAt)}</div>`:''}</td>
+  <td>${regPill(r)}${r.reg==='rejected'&&r.note?`<div class="flag">${esc(r.note)}</div>`:''}</td>
+  <td><div class="acts"><button class="sm ghost" data-ropen="${r.id}">${T('open')}</button>${r.reg==='submitted'&&boss()?`<button class="sm" data-rok="${r.id}">${T('approve')}</button><button class="sm ghost" data-rno="${r.id}">${T('reject')}</button>`:''}
+  ${r.reg!=='submitted'&&(boss()||r.by===me.u)?`<button class="sm ghost" data-rdel="${r.id}">${T('discard')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
+function vReg(){const list=D.regs||[];
+  view(`<div class="phead"><h2>${T('s_reg')} · ${list.length}</h2><div class="acts">${can('staff')?`<button id="stAdd">${T('addStaff')}</button>`:''}</div></div><p class="hint" style="margin-bottom:12px">${T('regHint')}</p>
+  ${list.length?regRows(list):`<p class="empty">${T('regNone')}</p>`}`);
+  if($('stAdd'))$('stAdd').onclick=()=>staffForm()}
+function regReject(id){modal(`<h2>${T('reject')}</h2><div style="margin-top:12px">${fld('rnote',T('rejNote'),'')}</div><div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button class="danger" id="rgo">${T('reject')}</button></div>`);
+  $('rgo').onclick=async()=>{if(!v('rnote'))return toast(T('t_reason'),1);if(await api('staffReject',{id,note:v('rnote')})){M.classList.remove('on');toast(T('rg_rejected'));load()}}}
+/* ---------- payroll → staff list (salary & bank) ---------- */
+function vPList(){const pe=can('pay_edit'),q=st.q.toLowerCase();
+  const list=D.staff.filter(s=>s.status!=='resigned'&&(!q||(s.name+' '+(s.nick||'')+' '+s.no).toLowerCase().includes(q)));
+  const tb=r2(list.reduce((a,s)=>a+(s.basic||0),0)),ta=r2(list.reduce((a,s)=>a+(s.allowance||0),0));
+  view(`<div class="phead"><h2>${T('s_plist')} · ${list.length}</h2><div class="acts"><button class="ghost" id="plXl">${T('excel')}</button></div></div>
+  <p class="hint" style="margin-bottom:12px">${T('plistHint')}${pe?'':' '+T('noPayEdit')}</p>
+  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div></div>
+  ${list.length?`<div class="scroll"><table><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th class="n">${T('basic')}</th><th class="n">${T('allowance')}</th><th>${T('bank')}</th><th>${T('acc')}</th><th>${T('epf')}</th><th>${T('socso')}</th><th>${T('tax')}</th><th></th></tr></thead><tbody>
+  ${list.map(s=>`<tr><td class="code">${esc(s.no)}</td><td><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:''}</td><td>${esc(s.dept)}</td><td class="n">${s.basic>0||/^MIT-[FT]/.test(s.no)?fmt(s.basic):`<span class="flag">${T('noSalary')}</span>`}</td><td class="n">${fmt(s.allowance)}</td>
+  <td>${esc(s.bank)}</td><td class="code">${esc(s.acc)}</td><td>${esc(s.epf)}</td><td>${esc(s.socso)}</td><td>${esc(s.tax)}</td><td>${pe?`<button class="sm ghost" data-ppay="${s.id}">${T('edit')}</button>`:''}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="3">${T('total')} · ${list.length}</td><td class="n">${fmt(tb)}</td><td class="n">${fmt(ta)}</td><td colspan="6"></td></tr></tbody></table></div>`:empty()}`);
+  $('plXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Basic','Allowance','Bank','Account','EPF','SOCSO','Tax'],...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.basic,s.allowance,s.bank,s.acc,s.epf,s.socso,s.tax])],'MOVE payroll staff list '+today())}
+function payEdit(id){const s=D.staff.find(x=>x.id===id);
+  modal(`<h2>${T('payEdit')}</h2><p class="hint">${esc(s.no)} · ${esc(s.name)}</p><div class="grid" style="margin-top:12px">
+  ${fld('pbasic',T('basic'),s.basic??0,'number','min="0" step="0.01"')}${fld('pallow',T('allowance'),s.allowance??0,'number','min="0" step="0.01"')}${fld('pbankn',T('bank'),s.bank)}${fld('pacc',T('acc'),s.acc)}</div>
+  <div class="foot"><button class="ghost" data-x>${T('cancel')}</button><button id="psave">${T('save')}</button></div>`);
+  $('psave').onclick=async()=>{if(await api('staffPayEdit',{id,basic:v('pbasic'),allowance:v('pallow'),bank:v('pbankn'),acc:v('pacc')})){M.classList.remove('on');toast(T('t_saved'));MD=null;load()}}}
 
 /* ---------- leave ---------- */
 function vLeave(){
@@ -361,7 +441,7 @@ async function vPay(){
   if(!MD||MD.month!==m)await loadMonth(m);if(tab!=='pay')return;
   const run=MD.run,S=MD.slips,lock=run?.status==='locked';
   const sum=k=>r2(S.reduce((a,x)=>a+(x[k]||0),0));
-  const head=`<div class="phead"><h2>${T('t_pay')} · ${m} ${run?pill(lock?'posted':'draft',T('st_'+run.status)):''}</h2><div class="acts"><input type="month" id="pmonth" value="${m}" style="width:auto">
+  const head=`<div class="phead"><h2>${T('s_pcalc')} · ${m} ${run?pill(lock?'posted':'draft',T('st_'+run.status)):''}</h2><div class="acts"><input type="month" id="pmonth" value="${m}" style="width:auto">
   ${!lock&&can('pay')?`<button ${run?'class="ghost"':''} id="pcalc">${T(run?'recalc':'calc')}</button>`:''}${run&&!lock&&can('pay_lock')&&S.length?`<button id="plock">${T('lock')}</button>`:''}${lock&&can('pay_unlock')?`<button class="danger" id="punlock">${T('unlock')}</button>`:''}</div></div>`;
   if(!run){view(head+`<div class="card"><p>${T('noRun')}</p><p class="hint">${T('calcHint')}</p></div><p class="note">${T('statNote')}</p>`);bindPay();return}
   const agencies=r2(sum('epfEe')+sum('epfEr')+sum('socsoEe')+sum('socsoEr')+sum('eisEe')+sum('eisEr')+sum('pcb'));
@@ -464,7 +544,15 @@ function xlsx(rows,name){if(!window.XLSX)return toast(T('t_retry'),1);const ws=X
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-staff]');if(!b)return;const d=b.dataset;
   if('x' in d)return shut();
   if(d.sub){sub[tab]=d.sub;return render()}
-  if(d.staff&&!e.target.closest('button'))return staffForm(+d.staff);
+  if(d.staff&&!e.target.closest('button'))return staffView(+d.staff);
+  if(d.stv)return staffView(+d.stv);
+  if(d.ste)return pwGate(+d.ste);
+  if(d.std)return pwGate(+d.std,1);
+  if(d.ppay)return payEdit(+d.ppay);
+  if(d.ropen)return staffForm(+d.ropen);
+  if(d.rno)return regReject(+d.rno);
+  if(d.rok){b.disabled=true;const r=await api('staffApprove',{id:+d.rok});b.disabled=false;if(r){M.classList.remove('on');toast(T('regOk',{no:r.no}));load()}return}
+  if(d.rdel){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('staffDelete',{id:+d.rdel})){toast(T('t_saved'));load()}return}
   if(d.lok||d.lno){if(await api('leaveDecide',{id:+(d.lok||d.lno),ok:!!d.lok})){toast(T(d.lok?'lst_approved':'lst_rejected'));load()}return}
   if(d.lcx){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('leaveCancel',{id:+d.lcx})){toast(T('lst_cancelled'));MD=null;load()}return}
   if(d.sedit)return slipEdit(+d.sedit);

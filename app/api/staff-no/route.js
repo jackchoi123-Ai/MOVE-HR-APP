@@ -23,7 +23,7 @@ export async function POST(req) {
   const staffId = String(b.staffId || '').trim().toUpperCase().slice(0, 20);
   const username = String(b.username || '').trim().slice(0, 120);
   if (!staffId || (!b.check && !username)) return Response.json({ error: 'bad_request' }, { status: 400 });
-  const s = (await sql`SELECT id, staff_no, name, nickname, dept, position, status FROM staff WHERE staff_no = ${staffId}`)[0];
+  const s = (await sql`SELECT id, staff_no, name, nickname, dept, position, status FROM staff WHERE staff_no = ${staffId} AND reg_status = 'approved'`)[0];
   if (!s) return Response.json({ error: 'unknown' }, { status: 404 });
   if (s.status === 'resigned') return Response.json({ error: 'resigned', name: s.name }, { status: 409 });
   const other = (await sql`SELECT username FROM staff_accounts WHERE staff_id = ${s.id} AND app = ${app.key} AND username <> ${username}`)[0];
