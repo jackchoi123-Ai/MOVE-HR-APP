@@ -55,9 +55,9 @@
 .gd-tog{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--mut,#666);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;white-space:nowrap}
 .gd-tog:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}.gd-tog i{font-style:normal;font-size:16px;line-height:1;width:20px;text-align:center;flex:none}
 .gd-wrap.col .gd-tog span,.gd-wrap.col .gd-toc{display:none}
-.gd-toc{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+#gdBox .gd-toc{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch;gap:2px;margin:6px 0 0;padding:0!important;border:0!important;background:none;position:static}
 .gd-main{min-width:0;width:100%;max-width:960px;box-sizing:border-box;padding:22px max(3vw,24px) 60px}
-.gd-toc a{color:var(--mut,#666);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}.gd-toc a:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}
+#gdBox .gd-toc a{display:block;color:var(--mut,#666);text-decoration:none;padding:6px 10px;margin:0;border:0;border-radius:6px;font-size:14px;line-height:1.45;white-space:normal;text-align:left}#gdBox .gd-toc a:hover{background:var(--soft,#f4f4f4);color:var(--ink,#111)}
 .gd-sec{border-bottom:1px solid var(--line,#e5e5e5);padding:6px 0 22px;margin-bottom:18px;scroll-margin-top:80px}
 .gd-sec h3{font-size:19px;margin:10px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.gd-sec h3 .n{color:var(--mut,#888);font-weight:500;font-size:15px}
 .gd-sec h4{font-size:15px;margin:14px 0 4px}.gd-sec ol,.gd-sec ul{padding-left:22px;margin:6px 0}.gd-sec li{margin:3px 0}.gd-sec p{margin:6px 0}
@@ -151,7 +151,7 @@
   function mount() {
     document.head.appendChild(st);
     box.innerHTML = `<div class="gd-panel" role="dialog" aria-modal="true"><div class="gd-top"><h2></h2><input type="search"><button class="gd-b" data-g="print"></button><button class="gd-b pri" data-g="close"></button></div>
-      <div class="gd-wrap${getCol() ? ' col' : ''}"><aside class="gd-side"><button type="button" class="gd-tog" data-g="toc"></button><nav class="gd-toc"></nav></aside><div class="gd-main"></div></div></div>`;
+      <div class="gd-wrap${getCol() ? ' col' : ''}"><aside class="gd-side"><button type="button" class="gd-tog" data-g="toc"></button><div class="gd-toc" role="navigation"></div></aside><div class="gd-main"></div></div></div>`;
     paintTog();
     box.querySelector('input').addEventListener('input', e => { q = e.target.value; draw(); });
     const inline = () => { const h = host(); if (h && !h.contains(box)) { box.classList.add('inline'); h.appendChild(box); box.hidden = false; editing = null; load(); } };
