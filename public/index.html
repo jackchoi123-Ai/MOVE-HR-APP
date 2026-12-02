@@ -140,8 +140,13 @@ tr.jl td{border-bottom-color:transparent;padding-top:4px;padding-bottom:4px;font
  .stack tr.fold:not(.open) td:not(.k){display:none}
  .stack tr.fold:not(.open) td{padding-inline-start:0;display:block}
  .stack tr.fold:not(.open) td::before{display:none}
- .stack tr.fold:not(.open) td.k:first-child{flex:1 1 100%}
+ .stack tr.fold:not(.open){flex-wrap:nowrap;align-items:flex-start}
+ .stack tr.fold:not(.open) td.k{flex:0 0 auto;text-align:end;line-height:1.35}
+ .stack tr.fold:not(.open) td.k:first-child{flex:1 1 0;text-align:start}
  .stack tr.fold:not(.open) td.code.k:first-child{flex:0 0 auto}
+ .stack tr.fold:not(.open) td.code.k:first-child+td.k{flex:1 1 0;text-align:start}
+ .stack tr.fold:not(.open) td.k .hint{margin:0}
+ .stack tr.tot td:first-child{padding-inline-start:0}.stack tr.tot td:first-child::before{display:none}
  .stack tr.fold.open{background:var(--card);margin-inline:-12px;padding-inline:12px 26px}
  .stack tr.tot{display:grid}
  /* forms and pop-ups use the whole screen */
