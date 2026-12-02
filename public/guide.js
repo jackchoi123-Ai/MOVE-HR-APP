@@ -133,7 +133,7 @@
   function mount() {
     document.head.appendChild(st);
     box.innerHTML = `<div class="gd-top"><h2></h2><input type="search"><button class="gd-b" data-g="print"></button><button class="gd-b pri" data-g="close"></button></div>
-      <div class="gd-wrap"><nav class="gd-toc"></nav><div class="gd-main"></div></div>`;
+      <div class="gd-wrap"><div class="gd-toc" role="navigation"></div><div class="gd-main"></div></div>`;
     box.querySelector('input').addEventListener('input', e => { q = e.target.value; draw(); });
     const inline = () => { const h = host(); if (h && !h.contains(box)) { box.classList.add('inline'); h.appendChild(box); box.hidden = false; editing = null; load(); } };
     if (host()) { inline(); new MutationObserver(inline).observe(document.body, { childList: true, subtree: true }); return; }
