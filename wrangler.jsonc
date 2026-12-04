@@ -1,0 +1,15 @@
+{
+  // Cloudflare Workers config for the MOVE HR app (pilot).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "move-hr-app",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "hr.mit-move.app", "custom_domain": true }],
+  "workers_dev": true,
+  // Keep variables added in the Cloudflare dashboard when Workers Builds deploys.
+  "keep_vars": true,
+  "vars": { "NODE_ENV": "production" }
+}

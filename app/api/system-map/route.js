@@ -31,7 +31,7 @@ export async function GET(req) {
   const on = linked() ? 'ok' : 'off';
   return Response.json({
     app: 'hr', name: '人事管理系统', nameEn: 'HR',
-    commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || null,
+    commit: (process.env.VERCEL_GIT_COMMIT_SHA || process.env.WORKERS_CI_COMMIT_SHA || '').slice(0, 7) || null,
     commitMsg: process.env.VERCEL_GIT_COMMIT_MESSAGE || null,
     lastActivity: last[0]?.at ? new Date(last[0].at).toISOString() : null,
     users: { total, active, roles },
