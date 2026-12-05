@@ -214,3 +214,14 @@ ALTER TABLE staff ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
 ALTER TABLE staff ADD COLUMN IF NOT EXISTS deleted_reason text;
 ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_no_when_approved;
 ALTER TABLE staff ADD CONSTRAINT staff_no_when_approved CHECK (reg_status NOT IN ('approved', 'deleted') OR staff_no IS NOT NULL);
+
+-- One-time password-reset links sent by email (only the token's SHA-256 hash is stored).
+CREATE TABLE IF NOT EXISTS password_resets (
+  id serial PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text UNIQUE NOT NULL,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS password_resets_user_idx ON password_resets (user_id, created_at);

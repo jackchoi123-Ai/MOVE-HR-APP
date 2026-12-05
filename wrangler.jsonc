@@ -11,5 +11,7 @@
   "workers_dev": true,
   // Keep variables added in the Cloudflare dashboard when Workers Builds deploys.
   "keep_vars": true,
-  "vars": { "NODE_ENV": "production" }
+  // Outgoing email (password reset links) via Cloudflare Email Service.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["noreply@mit-move.app"] }],
+  "vars": { "NODE_ENV": "production", "APP_URL": "https://hr.mit-move.app" }
 }

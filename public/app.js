@@ -164,7 +164,7 @@ function pwForm(force){modal(`<h2>${T(force?'mustChangeT':'myPw')}</h2>${force?`
 /* ---------- shell ---------- */
 function enter(){
   $('login').hidden=!!me;$('app').hidden=!me;
-  $('lt').textContent=T('appName');$('llu').textContent=T('username');$('llp').textContent=T('password');$('lbtn').textContent=T('signIn');$('llang').textContent=lang==='en'?'中文':'EN';
+  $('lt').textContent=T('appName');$('llu').textContent=T('username');$('llp').textContent=T('password');$('lbtn').textContent=T('signIn');$('lforgot').textContent=lang==='zh'?'忘记密码？':'Forgot password?';$('llang').textContent=lang==='en'?'中文':'EN';
   if(!me)return;
   $('appName').textContent=T('appName');$('langBtn').textContent=lang==='en'?'中文':'EN';$('pwBtn').textContent=T('myPw');$('logout').textContent=T('logout');
   $('who').innerHTML=`${esc(me.name)}<em>${esc(me.position||T('lv_'+me.role))}${me.position?' · '+esc(T('lv_'+me.role)):''}</em>`;
