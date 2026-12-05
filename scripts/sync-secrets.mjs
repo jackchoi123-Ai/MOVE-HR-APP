@@ -4,7 +4,7 @@
 // Values are passed to wrangler on stdin and are never printed.
 import { spawnSync } from "node:child_process";
 
-const NAMES = ["DATABASE_URL", "AUTH_SECRET"];
+const NAMES = ["DATABASE_URL", "AUTH_SECRET", "MOVE_LINK_KEY"];
 
 if (!process.env.WORKERS_CI) {
   console.log("[sync-secrets] not running on Cloudflare Workers Builds - skipped");

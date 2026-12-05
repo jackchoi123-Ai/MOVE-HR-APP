@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const rm = v => 'RM ' + Number(v ?? 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export async function GET(req) {
-  const key = process.env.SYSTEM_MAP_KEY;
+  const key = (process.env.SYSTEM_MAP_KEY || process.env.MOVE_LINK_KEY);
   if (!key || req.headers.get('x-system-key') !== key) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const [users, staff, src, lv, att, run, last, locked] = await Promise.all([
     sql`SELECT role, active, count(*)::int AS c FROM users GROUP BY role, active`,

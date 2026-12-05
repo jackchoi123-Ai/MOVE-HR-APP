@@ -8,7 +8,7 @@ import { dd } from '@/lib/fmt';
 //   GET /api/payroll-feed?month=YYYY-MM staff totals, per-department split and freelance fees for one locked month, ready for a salary journal
 export const dynamic = 'force-dynamic';
 function keyOk(req) {
-  const want = process.env.HR_LINK_KEY || '', got = req.headers.get('x-link-key') || '';
+  const want = (process.env.HR_LINK_KEY || process.env.MOVE_LINK_KEY) || '', got = req.headers.get('x-link-key') || '';
   return !!want && got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
 }
 const T = `coalesce(sum(gross),0) AS gross, coalesce(sum(epf_ee),0) AS epf_ee, coalesce(sum(epf_er),0) AS epf_er, coalesce(sum(socso_ee),0) AS socso_ee,
