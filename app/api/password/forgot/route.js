@@ -11,7 +11,7 @@ export async function POST(req) {
   const id = String(b.identifier || '').trim().toLowerCase();
   const reply = Response.json({ ok: true });
   if (!id) return reply;
-  const u = (await sql`SELECT id, name, email, active FROM users WHERE lower(username) = ${id} OR lower(email) = ${id} LIMIT 1`)[0];
+  const u = (await sql`SELECT id, name, email, active FROM users WHERE lower(username) = ${id} OR lower(email) = ${id} ORDER BY (lower(username) = ${id}) DESC, active DESC, id LIMIT 1`)[0];
   if (!u || !u.active || !looksLikeEmail(u.email)) return reply;
   const recent = (await sql`SELECT count(*)::int AS n FROM password_resets WHERE user_id = ${u.id} AND created_at > now() - interval '1 hour'`)[0].n;
   if (recent >= 3) return reply;
