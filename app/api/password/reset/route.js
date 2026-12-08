@@ -15,6 +15,7 @@ export async function POST(req) {
   const hash = await bcrypt.hash(pw, 10);
   await sql.transaction([
     sql`UPDATE users SET password_hash = ${hash}, must_change = false WHERE id = ${r.user_id}`,
+    sql`DELETE FROM login_fails WHERE ukey = (SELECT lower(username) FROM users WHERE id = ${r.user_id})`,
     sql`UPDATE password_resets SET used_at = now() WHERE user_id = ${r.user_id} AND used_at IS NULL`,
     sql`INSERT INTO audit (who, action, detail) VALUES ('system', 'password_reset_by_email', ${'user #' + r.user_id})`,
   ]);

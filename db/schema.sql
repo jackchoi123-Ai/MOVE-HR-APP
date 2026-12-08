@@ -225,3 +225,12 @@ CREATE TABLE IF NOT EXISTS password_resets (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS password_resets_user_idx ON password_resets (user_id, created_at);
+
+-- Wrong sign-in attempts (kept 1 day; IP stored only as a hash)
+CREATE TABLE IF NOT EXISTS login_fails (
+  id   bigserial PRIMARY KEY,
+  ukey text NOT NULL,
+  ip   text NOT NULL DEFAULT '',
+  at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS login_fails_at ON login_fails (at);
