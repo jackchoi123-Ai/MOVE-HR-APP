@@ -113,6 +113,8 @@ Object.assign(I.zh,{del:'删除',s_reg:'新员工登记与审批',s_plist:'员�
   confirm2:'继续',secStat:'法定缴款编号',payInPlist:'薪资和银行资料在「薪资 → 员工薪资名单」管理。',approvedBy:'批准人',preparedBy:'填写人',
   staffRec:'员工资料',plistHint:'员工名单里每个人的底薪、津贴和银行账号。薪资计算会使用这些数字。',payEdit:'薪资与银行',noPayEdit:'只有拥有「修改薪资」功能的人可以修改。',
   t_pw:'密码不正确',t_reason:'请填写原因',t_regwait:'这份登记正在等待批准 —— 现在只有 HR 主管或 Master Admin 可以修改',t_hasuser:'这个人还有在用的 HR 登录账号 —— 请先在「用户」里停用'});
+Object.assign(I.en,{editReason:'Reason for this change',editReasonPh:'e.g. corrected IC number per new document',t_editreason:'Please write the reason for this change',t_hodoff:'Master Admin has switched off staff editing for HOD',accessT:'Access',hodEditT:'HOD can edit and delete people in the staff list',hodEditHint:'Every edit and delete still needs the HOD’s own password and a reason, and goes into the audit trail. Switch off to keep this for Master Admin only.',hodOnT:'HOD can now edit and delete staff',hodOffT:'Staff editing is now Master Admin only'});
+Object.assign(I.zh,{editReason:'修改原因',editReasonPh:'例如：按新证件更正 IC 号码',t_editreason:'请填写修改原因',t_hodoff:'Master Admin 已关闭 HOD 编辑员工资料的权限',accessT:'权限',hodEditT:'HOD 可以编辑和删除员工资料',hodEditHint:'每次编辑或删除都要输入 HOD 自己的密码并填写原因，也会记录在操作记录里。关掉之后只有 Master Admin 能做。',hodOnT:'HOD 现在可以编辑和删除员工资料',hodOffT:'现在只有 Master Admin 能编辑和删除员工资料'});
 let lang='en';try{lang=localStorage.getItem('mhr-lang')||'en'}catch(x){}
 const T=(k,v)=>{let s=(I[lang][k]??I.en[k]??k);if(v)for(const x in v)s=s.replaceAll('{'+x+'}',v[x]);return s};
 const $=id=>document.getElementById(id);
@@ -175,6 +177,7 @@ const TABS=()=>[['dash'],['staff','staff'],['leave','leave'],['att','att'],['pay
 const SUBS={staff:()=>['list','reg'],leave:['records','bal'],att:['day','month','import'],pay:()=>can('pay')?['plist','pcalc']:['plist']};
 const SUBI={list:'👥 ',reg:'📝 ',plist:'👥 ',pcalc:'🧮 '};
 const boss=()=>me.role==='MA'||me.role==='HOD';
+const canEditStaff=()=>!!D.staffEdit;
 const regWaiting=()=>(D.regs||[]).filter(r=>r.reg==='submitted').length;
 function render(){
   if(!TABS().includes(tab))tab='dash';
@@ -238,7 +241,7 @@ function vStaff(){
   ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
   ${list.map(s=>`<tr data-staff="${s.id}" style="cursor:pointer"><td class="code k">${esc(s.no)}</td><td class="k"><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:`<div class="flag">${T('noNick')}</div>`}</td><td>${esc(s.dept)}</td><td>${esc(s.pos)}</td><td>${s.join||''}</td>
   <td class="k">${pill(s.status==='active'?'posted':s.status==='probation'?'draft':'void',T('st_'+s.status))}${s.extOn===false?`<div class="flag">${T('srcOff',{app:srcLab(s.src)})}</div>`:''}</td>
-  <td><div class="acts"><button class="sm ghost" data-stv="${s.id}">${T('view')}</button>${boss()?`<button class="sm ghost" data-ste="${s.id}">${T('edit')}</button><button class="sm danger" data-std="${s.id}">${T('del')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:empty()}`);
+  <td><div class="acts"><button class="sm ghost" data-stv="${s.id}">${T('view')}</button>${canEditStaff()?`<button class="sm ghost" data-ste="${s.id}">${T('edit')}</button><button class="sm danger" data-std="${s.id}">${T('del')}</button>`:''}</div></td></tr>`).join('')}</tbody></table>`:empty()}`);
   $('stAdd').onclick=()=>staffForm();
   $('stXl').onclick=()=>xlsx([['Staff no','Full name','Nickname','Department','Job title','Status','Type','Join','Confirm','End','IC','Phone','Email','EPF','SOCSO','Tax'],
     ...list.map(s=>[s.no,s.name,s.nick||'',s.dept,s.pos,s.status,s.type,s.join,s.confirm,s.end,s.ic,s.phone,s.email,s.epf,s.socso,s.tax])],'MOVE staff '+today());
@@ -268,14 +271,15 @@ function staffForm(id,pw){
   <div class="sec">${T('secStat')}</div><p class="hint">${T('payInPlist')}</p><div class="grid">${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
   <div style="margin-top:14px"><label for="fnotes">${T('notes')}</label><textarea id="fnotes">${esc(s.notes||'')}</textarea></div>
   ${approved?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
+  ${approved&&pw?`<div style="margin-top:14px"><label for="freason">${T('editReason')} *</label><input id="freason" maxlength="300" placeholder="${esc(T('editReasonPh'))}"></div>`:''}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button>${approved&&pw?`<button class="ghost" id="fpush" title="${esc(T('pushHint'))}">↻ ${T('pushBtn')}</button><button id="fsave">${T('save')}</button>`:''}
   ${!approved&&!ro?`<button class="ghost" id="fdraft">${T('saveDraft')}</button><button id="fsubmit">${T('submitReg')}</button>`:''}${reg&&reg.reg==='submitted'&&boss()?`<button class="ghost" data-rno="${reg.id}">${T('reject')}</button><button data-rok="${reg.id}">${T('approve')}</button>`:''}</div>`,true);
   if(ro){M.querySelectorAll('.box input,.box select,.box textarea').forEach(x=>x.disabled=true);return}
   const body=mode=>({id,pw,mode,kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
-    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value});
+    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value,reason:$('freason')?$('freason').value:''});
   if($('fpush'))$('fpush').onclick=async e=>{e.target.disabled=true;const r=await api('staffPush',{id});e.target.disabled=false;if(r)pushToast(r.pushed)};
-  if($('fsave'))$('fsave').onclick=async()=>{const r=await api('staffSave',body('edit'));if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
+  if($('fsave'))$('fsave').onclick=async()=>{if(!v('freason'))return toast(T('t_editreason'),1);const r=await api('staffSave',body('edit'));if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
   const go=mode=>async()=>{const r=await api('staffSave',body(mode));if(r){M.classList.remove('on');toast(T(mode==='submit'?'regSentT':'regDraftT'));sub.staff='reg';tab='staff';load()}};
   if($('fdraft'))$('fdraft').onclick=go('draft');
   if($('fsubmit'))$('fsubmit').onclick=go('submit');
@@ -302,7 +306,7 @@ function staffSheet(s){const c=D.company||{},row=(a,b)=>`<tr><th>${esc(a)}</th><
   ${s.notes?`<h3>${T('notes')}</h3><p style="white-space:pre-wrap">${esc(s.notes)}</p>`:''}
   <p class="hint" style="margin-top:16px">${T('preparedBy')}: ${esc(uname(s.madeBy)||'—')} · ${T('approvedBy')}: ${esc(uname(s.okBy)||'—')}${s.okAt?' · '+esc(s.okAt):''}</p></div>`}
 function staffView(id){const s=D.staff.find(x=>x.id===id);if(!s)return;
-  modal(`<div class="phead" style="margin-bottom:8px"><div class="acts" style="margin-left:auto">${boss()?`<button class="ghost sm" data-ste="${id}">${T('edit')}</button>`:''}<button id="vprint">🖨 ${T('print')} (A4)</button></div></div>${staffSheet(s)}
+  modal(`<div class="phead" style="margin-bottom:8px"><div class="acts" style="margin-left:auto">${canEditStaff()?`<button class="ghost sm" data-ste="${id}">${T('edit')}</button>`:''}<button id="vprint">🖨 ${T('print')} (A4)</button></div></div>${staffSheet(s)}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button></div>`,true);
   $('vprint').onclick=()=>{$('print').innerHTML=staffSheet(s);window.print()}}
 /* ---------- new staff registrations ---------- */
@@ -530,10 +534,12 @@ function vSet(){const c=D.company,w=D.work;
   <div style="margin-top:12px"><label>${T('otRates')}</label><div class="row"><div><input id="o1" type="number" step="0.5" value="${w.otNormal}"></div><div><input id="o2" type="number" step="0.5" value="${w.otRest}"></div><div><input id="o3" type="number" step="0.5" value="${w.otPh}"></div></div></div>
   <div style="margin-top:12px"><label>${T('restDays')}</label><div class="row" style="gap:14px">${T('dow').map((d,i)=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-rd="${i}" ${(w.restDays||[]).includes(i)?'checked':''}> ${d}</label>`).join('')}</div></div>
   <div class="foot" style="justify-content:flex-start"><button id="setSave">${T('save')}</button></div></div>
+  ${me.role==='MA'?`<div class="card"><h2>${T('accessT')}</h2><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin-top:6px"><input type="checkbox" id="hodEdit" ${D.hodStaffEdit?'checked':''} style="width:auto;margin-top:3px"> <span><b>${T('hodEditT')}</b><br><span class="hint">${T('hodEditHint')}</span></span></label></div>`:''}
   <div class="card"><h2>${T('hol')}</h2><p class="hint" style="margin-bottom:10px">${T('holHint')}</p><div class="row"><div>${fld('hd',T('date'),'','date')}</div><div style="flex:2 1 220px">${fld('hn',T('name'),'')}</div><div style="flex:0 0 auto"><button id="hadd">${T('addHol')}</button></div></div>
   ${D.holidays.length?`<table style="margin-top:12px"><tbody>${D.holidays.slice().reverse().map(h=>`<tr><td>${h.date} · ${T('dow')[dow(h.date)]}</td><td>${esc(h.name)}</td><td><div class="acts"><button class="sm ghost" data-hdel="${h.date}">×</button></div></td></tr>`).join('')}</tbody></table>`:''}</div>`);
   $('setSave').onclick=async()=>{const r=await api('settingsSave',{company:{name:v('cn'),reg:v('cr'),address:v('ca'),epfEmployerNo:v('ce'),socsoEmployerNo:v('cs'),taxEmployerNo:v('ct')},
     work:{start:v('ws'),end:v('we'),grace:v('wg'),dayDivisor:v('wd'),dayHours:v('wh'),otNormal:v('o1'),otRest:v('o2'),otPh:v('o3'),restDays:[...$('view').querySelectorAll('[data-rd]:checked')].map(x=>+x.dataset.rd)}});if(r){toast(T('t_saved'));load()}};
+  if($('hodEdit'))$('hodEdit').onchange=async e=>{const on=e.target.checked;if(await api('accessSave',{hodStaffEdit:on})){toast(T(on?'hodOnT':'hodOffT'));load()}else e.target.checked=!on};
   $('hadd').onclick=async()=>{if(await api('holidaySave',{date:v('hd'),name:v('hn')}))load()}}
 function vAudit(){view(D.audit.length?`<table class="stack"><thead><tr><th>${T('when')}</th><th>${T('who')}</th><th>${T('action')}</th><th>${T('detail')}</th></tr></thead><tbody>${D.audit.map(a=>`<tr><td style="white-space:nowrap">${a.at}</td><td>${esc(uname(a.who))}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table>`:empty())}
 

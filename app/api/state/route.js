@@ -34,6 +34,8 @@ export async function GET() {
       ...staffOut(s, true), basic: null, allowance: null, acc: null, bank: null,
       reg: s.reg_status, kind: s.reg_kind, note: s.reg_note, by: s.created_by, subBy: s.submitted_by, subAt: ts(s.submitted_at) })),
     boss,
+    hodStaffEdit: (S.access || {}).hodStaffEdit !== false,
+    staffEdit: me.role === 'MA' || (me.role === 'HOD' && (S.access || {}).hodStaffEdit !== false),
     leaves: leaves.map(l => ({ id: l.id, sid: l.staff_id, type: l.type, from: dd(l.from_date), to: dd(l.to_date), days: n(l.days), reason: l.reason,
       status: l.status, by: l.created_by, decidedBy: l.decided_by, decidedAt: ts(l.decided_at), at: ts(l.created_at) })),
     holidays: holidays.map(h => ({ date: dd(h.hdate), name: h.name })),

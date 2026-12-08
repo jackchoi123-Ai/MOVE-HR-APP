@@ -109,6 +109,9 @@ async function staffNoFor(v, userId) {
 }
 // functions switched on for a user below HOD; null = the level's defaults
 const isBoss = me => me.role === 'MA' || me.role === 'HOD';
+// Editing / deleting someone in the staff list: Master Admin always; HOD only while Master Admin has it switched on
+async function hodStaffEditOn() { return (await sql`SELECT value FROM settings WHERE key = 'access'`)[0]?.value?.hodStaffEdit !== false; }
+async function canEditStaff(me) { return me.role === 'MA' || (me.role === 'HOD' && (await hodStaffEditOn())); }
 // Editing or deleting someone in the staff list needs the signed-in HOD / Master Admin's own password
 async function checkPw(me, pw) {
   const u = (await sql`SELECT password_hash FROM users WHERE id = ${me.id}`)[0];
@@ -155,8 +158,9 @@ const A = {
 
     // ----- editing someone already in the staff list: HOD / Master Admin only, with their own password -----
     if (s && s.reg_status === 'approved') {
-      if (!isBoss(me)) throw new Err('t_denied');
+      if (!(await canEditStaff(me))) throw new Err(me.role === 'HOD' ? 't_hodoff' : 't_denied');
       await checkPw(me, b.pw);
+      const why = str(b.reason, 300); if (!why) throw new Err('t_editreason');
       full();
       const v = f;
       await sql`UPDATE staff SET name = ${v.name}, nickname = ${v.nickname}, dept = ${v.dept}, position = ${v.position}, reports_to = ${v.reports_to}, ic_no = ${v.ic_no}, dob = ${v.dob},
@@ -181,7 +185,7 @@ const A = {
         const was = s[k] instanceof Date ? dd(s[k]) : s[k] ?? '', now = v[k] ?? '';
         if (String(was) !== String(now)) ch.push(`${l}: ${was || '—'} → ${now || '—'}`);
       }
-      await audit(me.username, 'Edited staff (password confirmed)', `${newNo} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ' · no field changed'}`);
+      await audit(me.username, 'Edited staff (password confirmed)', `${newNo} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ' · no field changed'} · reason: ${why}`);
       // HR is the source: send the updated details to this person's accounts in the other MOVE apps
       const pushed = await pushStaff(sql, (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0]);
       return { ok: true, id: s.id, pushed };
@@ -216,7 +220,7 @@ const A = {
   },
   // the password box in front of Edit: checked here first so the form only opens for the right person
   async pwCheck(me, b) {
-    if (!isBoss(me)) throw new Err('t_denied');
+    if (!(await canEditStaff(me))) throw new Err(me.role === 'HOD' ? 't_hodoff' : 't_denied');
     const s = (await sql`SELECT staff_no, name FROM staff WHERE id = ${Number(b.id)} AND reg_status = 'approved'`)[0];
     if (!s) throw new Err('t_stale');
     try { await checkPw(me, b.pw); } catch (e) { await audit(me.username, 'Wrong password to edit staff', `${s.staff_no} · ${s.name}`); throw e; }
@@ -252,7 +256,7 @@ const A = {
       await audit(me.username, 'Discarded new staff form', `#${s.id} · ${s.name} · was ${s.reg_status}`);
       return { ok: true };
     }
-    if (!isBoss(me)) throw new Err('t_denied');
+    if (!(await canEditStaff(me))) throw new Err(me.role === 'HOD' ? 't_hodoff' : 't_denied');
     try { await checkPw(me, b.pw); } catch (e) { await audit(me.username, 'Wrong password to delete staff', `${s.staff_no} · ${s.name}`); throw e; }
     const reason = str(b.reason, 300); if (!reason) throw new Err('t_reason');
     if ((await sql`SELECT 1 FROM users WHERE staff_no = ${s.staff_no} AND active`)[0]) throw new Err('t_hasuser');
@@ -453,6 +457,15 @@ const A = {
   },
 
   // ----- settings -----
+  // Master Admin: may HOD edit / delete people in the staff list?
+  async accessSave(me, b) {
+    if (me.role !== 'MA') throw new Err('t_denied');
+    const on = !!b.hodStaffEdit;
+    await sql`INSERT INTO settings (key, value, updated_by) VALUES ('access', ${JSON.stringify({ hodStaffEdit: on })}::jsonb, ${me.username})
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now()`;
+    await audit(me.username, 'HOD can edit / delete staff', on ? 'on' : 'off');
+    return { ok: true };
+  },
   async settingsSave(me, b) {
     need(me, 'settings');
     const c = b.company || {}, w = b.work || {};
