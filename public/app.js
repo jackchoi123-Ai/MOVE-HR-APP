@@ -260,7 +260,7 @@ function vStaff(){
   const list=D.staff.filter(s=>(!st.dept||s.dept===st.dept)&&(st.status==='all'||(st.status==='act'?s.status!=='resigned':s.status===st.status))&&(!q||(s.name+' '+(s.nick||'')+' '+s.no+' '+(s.pos||'')).toLowerCase().includes(q)));
   view(`<div class="phead"><h2>${T('s_list')} · ${list.length}</h2><div class="acts">${can('sync')?`<button class="ghost" id="syncBtn" ${D.linked?'':'disabled'} title="${D.linked?'':esc(T('notLinked'))}">↻ ${T('sync')}</button>`:''}<button class="ghost" id="stXl">${T('excel')}</button><button id="stAdd">${T('addStaff')}</button></div></div>
   ${D.linked?'':`<p class="note">${T('notLinked')}</p>`}
-  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div>
+  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" type="search" name="hr-staff-filter" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore readonly onfocus="this.removeAttribute('readonly')" placeholder="${T('search')}" value="${esc(st.q)}"></div>
   <div><select id="stdept"><option value="">${T('all')} · ${T('dept')}</option>${opts(DEPTS,st.dept)}</select></div>
   <div><select id="ststat">${opts(['act','probation','active','resigned','all'],st.status,x=>x==='act'?T('st_active')+' + '+T('st_probation'):x==='all'?T('all'):T('st_'+x))}</select></div></div>
   ${list.length?`<table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th>${T('pos')}</th><th>${T('join')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
@@ -357,7 +357,7 @@ function vPList(){const pe=can('pay_edit'),q=st.q.toLowerCase();
   const tb=r2(list.reduce((a,s)=>a+(s.basic||0),0)),ta=r2(list.reduce((a,s)=>a+(s.allowance||0),0));
   view(`<div class="phead"><h2>${T('s_plist')} · ${list.length}</h2><div class="acts"><button class="ghost" id="plXl">${T('excel')}</button></div></div>
   <p class="hint" style="margin-bottom:12px">${T('plistHint')}${pe?'':' '+T('noPayEdit')}</p>
-  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" placeholder="${T('search')}" value="${esc(st.q)}"></div></div>
+  <div class="row" style="margin-bottom:12px"><div style="flex:2 1 220px"><input id="stq" type="search" name="hr-staff-filter" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore readonly onfocus="this.removeAttribute('readonly')" placeholder="${T('search')}" value="${esc(st.q)}"></div></div>
   ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>${T('staffNo')}</th><th>${T('name')}</th><th>${T('dept')}</th><th class="n">${T('basic')}</th><th class="n">${T('allowance')}</th><th>${T('bank')}</th><th>${T('acc')}</th><th>${T('epf')}</th><th>${T('socso')}</th><th>${T('tax')}</th><th></th></tr></thead><tbody>
   ${list.map(s=>`<tr><td class="code k">${esc(s.no)}</td><td class="k"><b>${esc(s.name)}</b>${s.nick?`<div class="hint">${esc(s.nick)}</div>`:''}</td><td>${esc(s.dept)}</td><td class="n k">${s.basic>0||/^MIT-[FT]/.test(s.no)?fmt(s.basic):`<span class="flag">${T('noSalary')}</span>`}</td><td class="n">${fmt(s.allowance)}</td>
   <td>${esc(s.bank)}</td><td class="code">${esc(s.acc)}</td><td>${esc(s.epf)}</td><td>${esc(s.socso)}</td><td>${esc(s.tax)}</td><td>${pe?`<button class="sm ghost" data-ppay="${s.id}">${T('edit')}</button>`:''}</td></tr>`).join('')}
