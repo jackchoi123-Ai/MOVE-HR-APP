@@ -234,3 +234,13 @@ CREATE TABLE IF NOT EXISTS login_fails (
   at   timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS login_fails_at ON login_fails (at);
+
+-- 006: C Level access. On a type-C staff record HR chooses the systems (all / selected) and approve / edit rights.
+-- Their one password is a users row with clevel = true (username = Staff ID, c_staff = Staff ID); other systems sign them in via /api/c-auth.
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS c_scope text CHECK (c_scope IN ('all', 'selected'));
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS c_apps text[];
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS c_approve boolean NOT NULL DEFAULT false;
+ALTER TABLE staff ADD COLUMN IF NOT EXISTS c_edit boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS clevel boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS c_staff text;
+CREATE UNIQUE INDEX IF NOT EXISTS users_c_staff ON users (c_staff) WHERE c_staff IS NOT NULL;

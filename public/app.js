@@ -1,7 +1,7 @@
 {
 /* ---------- i18n (UI; payslip prints and Excel exports are English) ---------- */
 const I={
-en:{appName:'HR System',username:'Username',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password',tooMany:'Too many wrong tries. Sign-in for this account is paused for 15 minutes — or use Forgot password.',disabledAcc:'This account is disabled',logout:'Sign out',myPw:'My password',oldPw:'Current password',newPw:'New password (min 6)',
+en:{appName:'HR System',username:'Username / Staff ID / Email',password:'Password',signIn:'Sign in',badLogin:'Wrong username or password',tooMany:'Too many wrong tries. Sign-in for this account is paused for 15 minutes — or use Forgot password.',disabledAcc:'This account is disabled',logout:'Sign out',myPw:'My password',oldPw:'Current password',newPw:'New password (min 6)',
 mustChangeT:'Please set your own password',mustChangeHint:'Your password was set by an administrator. Choose a new one to continue.',mustChange:'Please change your password first',
 save:'Save',total:'Total',pushBtn:'Sync to other MOVE apps',pushHint:'Send this person\'s Staff ID, full name, nickname, job title, phone and email to their accounts in Sales, Production, Accounting, After Sales and the Management App',pushDone:'Sent to',pushNone:'This person has no accounts in the other MOVE apps yet',src_management:'Management App',src_aftersales:'After Sales',fullName:'Full name (as on IC / passport)',nick:'Nickname (printed on quotations, invoices, reports)',noNick:'no nickname',t_nick:'Enter a nickname — it is what the other MOVE systems print on documents',cancel:'Cancel',close:'Close',edit:'Edit',view:'View',print:'Print',excel:'Excel',search:'Search name or staff no…',all:'All',loading:'Loading…',noRows:'Nothing here yet',delAsk:'Press again to confirm',
 t_dash:'Dashboard',t_staff:'Staff',t_leave:'Leave',t_att:'Attendance',t_pay:'Payroll',t_users:'Users',t_admin:'Admin Panel',t_set:'Settings',t_audit:'Audit trail',
@@ -49,7 +49,7 @@ t_stale:'This record has changed, please refresh',t_retry:'Please try again',t_e
 t_dates:'End date is before start date',t_days:'Days must be 0.5 steps and not more than the dates allow',t_overlap:'This person already has leave on these dates',payroll_locked:'Payroll for that month is locked',t_laterlocked:'Unlock the later months first',
 t_uformat:'Username: 3–40 letters, numbers, . _ @ -',t_uexists:'Username already taken',t_pwshort:'Password must be at least 6 characters',t_oldpw:'Current password is wrong',t_samepw:'Choose a password different from the current one',
 t_reportsto:'Choose an HR HOD',t_hasteam:'This HOD still has active HR Executives — move or disable them first',session:'Session expired, please sign in again'},
-zh:{appName:'人事管理系统',username:'用户名',password:'密码',signIn:'登录',badLogin:'用户名或密码错误',tooMany:'错误次数太多，这个账号暂停登入 15 分钟。也可以用「忘记密码」重设。',disabledAcc:'这个账号已停用',logout:'退出',myPw:'我的密码',oldPw:'当前密码',newPw:'新密码（至少 6 位）',
+zh:{appName:'人事管理系统',username:'用户名 / Staff ID / Email',password:'密码',signIn:'登录',badLogin:'用户名或密码错误',tooMany:'错误次数太多，这个账号暂停登入 15 分钟。也可以用「忘记密码」重设。',disabledAcc:'这个账号已停用',logout:'退出',myPw:'我的密码',oldPw:'当前密码',newPw:'新密码（至少 6 位）',
 mustChangeT:'请设置你自己的密码',mustChangeHint:'你的密码是管理员设定的，请先换一个新密码再继续。',mustChange:'请先修改密码',
 save:'保存',total:'合计',pushBtn:'同步到其他 MOVE 系统',pushHint:'把这个人的 Staff ID、全名、昵称、职位、电话和电邮发送到他在销售、生产、会计、售后和管理 App 的账号',pushDone:'已发送到',pushNone:'这个人在其他 MOVE 系统还没有账号',src_management:'管理 App',src_aftersales:'售后系统',fullName:'全名（与身份证 / 护照相同）',nick:'昵称（报价单、发票、报表上显示）',noNick:'没有昵称',t_nick:'请填写昵称 —— 其他 MOVE 系统的单据只会显示昵称',cancel:'取消',close:'关闭',edit:'编辑',view:'查看',print:'打印',excel:'Excel',search:'搜索姓名或员工编号…',all:'全部',loading:'加载中…',noRows:'暂时没有资料',delAsk:'再按一次确认',
 t_dash:'总览',t_staff:'员工档案',t_leave:'请假',t_att:'考勤',t_pay:'薪资',t_users:'用户',t_admin:'管理后台',t_set:'设置',t_audit:'审计记录',
@@ -97,7 +97,15 @@ t_stale:'这笔资料已有变动，请刷新',t_retry:'请再试一次',t_endda
 t_dates:'结束日期早于开始日期',t_days:'天数以 0.5 为单位，且不能超过日期范围',t_overlap:'这个人在这些日期已有请假',payroll_locked:'这个月的薪资已锁定',t_laterlocked:'请先解锁之后的月份',
 t_uformat:'用户名：3–40 个字母、数字或 . _ @ -',t_uexists:'用户名已被使用',t_pwshort:'密码至少 6 位',t_oldpw:'当前密码不正确',t_samepw:'新密码不能和现在的一样',
 t_reportsto:'请选择一位 HR 主管',t_hasteam:'这位主管还有在用的 HR 专员，请先转移或停用',session:'登录已过期，请重新登录'}};
-Object.assign(I.en,{del:'Delete',s_reg:'New staff & approvals',s_plist:'Staff list',s_pcalc:'Payroll Calculate & Submission',
+Object.assign(I.en,{secC:'C Level access',cScope:'Systems',cNone:'No sign-in',cAll:'All Department',cSel:'Selected Department',cRights:'Rights',
+  cApprove:'Approve',cEdit:'Edit (create / change)',cViewOnly:'Neither ticked = view only',cHint:'One password for every system ticked here. They sign in with their Staff ID or email. Users and system settings stay with Master Admin.',
+  ap_sales:'Sales',ap_production:'Production',ap_accounting:'Accounting',ap_aftersales:'After Sales',ap_hr:'HR',ap_management:'Management App',
+  cPwT:'C Level sign-in opened',cPwResetT:'New C Level password',cPwNote:'Give this password to {no} in person. It is shown only once. They sign in to every system above with their Staff ID or email and this password, and can change it under My password in any system.',
+  cReset:'New C Level password',cResetAsk:'Make a new password for {no}? The old one stops working at once.',cOpen:'C Level sign-in: on',cClosed:'C Level sign-in: off',
+  cBadge:'C Level',cRO:'view only',cAP:'can approve',cED:'can edit',
+  noAccess:'This account has no access to this system. Ask HR to add it.',t_cnever:'C Level accounts cannot manage users or system settings — Master Admin does this.',
+  t_creadonly:'Your C Level access here is view only — HR has not given you "Edit".',t_cnoapprove:'Your C Level access here does not include "Approve".',t_cnone:'This person has no C Level sign-in yet — set their access and save first.',
+  del:'Delete',s_reg:'New staff & approvals',s_plist:'Staff list',s_pcalc:'Payroll Calculate & Submission',
   saveDraft:'Save draft',submitReg:'Submit for approval',regHint:'Save a draft any time. When the form is complete, submit it — a HR HOD or Master Admin approves it and the Staff ID is issued then. Salary and bank details are entered in Payroll → Staff list after approval.',
   rg_draft:'Draft',rg_submitted:'Waiting for approval',rg_rejected:'Sent back',regWait:'New staff waiting for approval',regNone:'No new-staff forms',regBy:'Prepared by',regSent:'Submitted',
   regOk:'Approved · Staff ID {no}',regSentT:'Submitted for approval',regDraftT:'Draft saved',rejNote:'Why is it sent back? (shown to the person who prepared it)',open:'Open',discard:'Discard',
@@ -105,7 +113,15 @@ Object.assign(I.en,{del:'Delete',s_reg:'New staff & approvals',s_plist:'Staff li
   confirm2:'Continue',secStat:'Statutory numbers',payInPlist:'Salary and bank details are kept in Payroll → Staff list.',approvedBy:'Approved by',preparedBy:'Prepared by',
   staffRec:'STAFF RECORD',plistHint:'Salary, allowance and bank account for each person in the staff list. Payroll Calculate uses these figures.',payEdit:'Salary & bank',noPayEdit:'Only people with the "Edit salary" function can change these.',
   t_pw:'Password is not correct',t_reason:'Please enter a reason',t_regwait:'This form is waiting for approval — only a HR HOD or Master Admin can change it now',t_hasuser:'This person still has an active HR login — close it in Users first'});
-Object.assign(I.zh,{del:'删除',s_reg:'新员工登记与审批',s_plist:'员工薪资名单',s_pcalc:'薪资计算与提交',
+Object.assign(I.zh,{secC:'C Level 权限',cScope:'可进入的系统',cNone:'不开登入',cAll:'All Department（全部部门）',cSel:'Selected Department（选择部门）',cRights:'权限',
+  cApprove:'审批',cEdit:'修改（新增 / 更改）',cViewOnly:'两个都不勾 = 只能查看',cHint:'这里勾选的所有系统共用一个密码，用 Staff ID 或 email 登入。用户管理和系统设定仍由 Master Admin 负责。',
+  ap_sales:'Sales 销售',ap_production:'Production 生产',ap_accounting:'Accounting 会计',ap_aftersales:'After Sales 售后',ap_hr:'HR 人事',ap_management:'Management App',
+  cPwT:'C Level 登入已开通',cPwResetT:'新的 C Level 密码',cPwNote:'请亲自把这个密码交给 {no}，它只会显示这一次。他可以用 Staff ID 或 email 加这个密码登入上面所有系统，并在任何一个系统的「我的密码」里修改。',
+  cReset:'重设 C Level 密码',cResetAsk:'要为 {no} 产生新密码吗？旧密码会马上失效。',cOpen:'C Level 登入：已开通',cClosed:'C Level 登入：未开通',
+  cBadge:'C Level',cRO:'只能查看',cAP:'可审批',cED:'可修改',
+  noAccess:'这个账号没有这个系统的权限，请联系 HR 开通。',t_cnever:'C Level 账号不能管理用户或系统设定 —— 由 Master Admin 负责。',
+  t_creadonly:'你在这里的 C Level 权限是「只能查看」—— HR 没有给你「修改」。',t_cnoapprove:'你在这里的 C Level 权限不包括「审批」。',t_cnone:'这个人还没有 C Level 登入 —— 请先设定权限并保存。',
+  del:'删除',s_reg:'新员工登记与审批',s_plist:'员工薪资名单',s_pcalc:'薪资计算与提交',
   saveDraft:'保存草稿',submitReg:'提交审批',regHint:'可以随时保存草稿。资料填写完毕后提交 —— 由 HR 主管 (HOD) 或 Master Admin 批准，批准时才发出 Staff ID。薪资和银行资料在批准后到「薪资 → 员工薪资名单」填写。',
   rg_draft:'草稿',rg_submitted:'等待批准',rg_rejected:'已退回',regWait:'等待批准的新员工',regNone:'没有新员工登记',regBy:'填写人',regSent:'提交时间',
   regOk:'已批准 · Staff ID {no}',regSentT:'已提交审批',regDraftT:'草稿已保存',rejNote:'退回原因（填写人会看到）',open:'打开',discard:'删除草稿',
@@ -169,14 +185,23 @@ function enter(){
   $('lt').textContent=T('appName');$('llu').textContent=T('username');$('llp').textContent=T('password');$('lbtn').textContent=T('signIn');$('lforgot').textContent=lang==='zh'?'忘记密码？':'Forgot password?';$('llang').textContent=lang==='en'?'中文':'EN';
   if(!me)return;
   $('appName').textContent=T('appName');$('langBtn').textContent=lang==='en'?'中文':'EN';$('pwBtn').textContent=T('myPw');$('logout').textContent=T('logout');
-  $('who').innerHTML=`${esc(me.name)}<em>${esc(me.position||T('lv_'+me.role))}${me.position?' · '+esc(T('lv_'+me.role)):''}</em>`;
+  $('who').innerHTML=me.clevel?`${esc(me.name)}<em>${T('cBadge')} · ${[me.clevel.approve&&T('cAP'),me.clevel.edit&&T('cED')].filter(Boolean).join(' · ')||T('cRO')}</em>`:`${esc(me.name)}<em>${esc(me.position||T('lv_'+me.role))}${me.position?' · '+esc(T('lv_'+me.role)):''}</em>`;
   render();
   if(me.mustChange&&!M.classList.contains('on'))pwForm(true);
 }
 const TABS=()=>[['dash'],['staff','staff'],['leave','leave'],['att','att'],['pay','pay|pay_edit'],['users','users'],['set','settings'],['audit','audit']].filter(t=>!t[1]||t[1].split('|').some(can)).map(t=>t[0]);
 const SUBS={staff:()=>['list','reg'],leave:['records','bal'],att:['day','month','import'],pay:()=>can('pay')?['plist','pcalc']:['plist']};
 const SUBI={list:'👥 ',reg:'📝 ',plist:'👥 ',pcalc:'🧮 '};
-const boss=()=>me.role==='MA'||me.role==='HOD';
+const boss=()=>(me.role==='MA'||me.role==='HOD')&&(!me.clevel||!!me.clevel.approve);
+const C_APPS=['sales','production','accounting','aftersales','hr','management'];
+// C Level access block on the staff form (type C only); a C Level person sees it but cannot change it
+function cBlock(s,lock){const sc=s.cScope||'',apps=s.cApps||[];const dis=lock?' disabled':'';
+  return `<div id="cwrap"><div class="sec">${T('secC')}</div><p class="hint">${T('cHint')}</p>
+  <div style="margin-top:10px"><label>${T('cScope')}</label><div class="row" style="gap:16px;flex-wrap:wrap">${[['',T('cNone')],['all',T('cAll')],['selected',T('cSel')]].map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="radio" name="cscope" value="${k}"${sc===k?' checked':''}${dis}>${l}</label>`).join('')}</div></div>
+  <div id="capps" style="margin-top:10px;display:${sc==='selected'?'flex':'none'};gap:8px 16px;flex-wrap:wrap">${C_APPS.map(a=>`<label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-capp="${a}"${apps.includes(a)?' checked':''}${dis}>${T('ap_'+a)}</label>`).join('')}</div>
+  <div style="margin-top:12px"><label>${T('cRights')}</label><div class="row" style="gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="capprove"${s.cApprove?' checked':''}${dis}>${T('cApprove')}</label><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="cedit"${s.cEdit?' checked':''}${dis}>${T('cEdit')}</label></div><p class="hint">${T('cViewOnly')}</p></div></div>`}
+const cVals=()=>({cScope:(M.querySelector('input[name=cscope]:checked')||{}).value||'',cApps:[...M.querySelectorAll('[data-capp]:checked')].map(x=>x.dataset.capp),cApprove:!!$('capprove')?.checked,cEdit:!!$('cedit')?.checked});
+function cPwShow(r){if(!r||!r.cPassword)return;modal(`<h2>${T(r.reset?'cPwResetT':'cPwT')}</h2><p class="note">${T('cPwNote',{no:esc(r.cNo||'')})}</p><div class="code" style="font-size:22px;letter-spacing:.08em;margin:16px 0;user-select:all">${esc(r.cPassword)}</div><div class="foot"><button data-x>${T('close')}</button></div>`)}
 const canEditStaff=()=>!!D.staffEdit;
 const regWaiting=()=>(D.regs||[]).filter(r=>r.reg==='submitted').length;
 function render(){
@@ -268,18 +293,21 @@ function staffForm(id,pw){
   ${sel('fdept',T('dept')+' *',DEPTS,s.dept)}${fld('fpos',T('pos'),s.pos)}${sel('fto',T('reportsTo'),['',...people],s.to,x=>x?x+' · '+(byNo(x)?.name||''):'—')}
   ${sel('ftype',T('empType'),['perm','contract','part','intern','freelance'],s.type,x=>T('ty_'+x))}${sel('fstat',T('status'),['probation','active','resigned'],s.status,x=>T('st_'+x))}
   ${fld('fjoin',T('join'),s.join,'date')}${fld('fconf',T('confirm'),s.confirm,'date')}${fld('fend',T('endDate'),s.end,'date')}${fld('fal',T('alOverride'),s.al,'number','min="0" max="60"')}</div>
+  ${cBlock(s,!!me.clevel)}
   <div class="sec">${T('secStat')}</div><p class="hint">${T('payInPlist')}</p><div class="grid">${fld('fepf',T('epf'),s.epf)}${fld('fsocso',T('socso'),s.socso)}${fld('ftax',T('tax'),s.tax)}</div>
   <div style="margin-top:14px"><label for="fnotes">${T('notes')}</label><textarea id="fnotes">${esc(s.notes||'')}</textarea></div>
   ${approved?`<div class="sec">${T('secLeave')} ${y}</div><table><thead><tr><th>${T('type')}</th><th class="n">${T('entitled')}</th><th class="n">${T('taken')}</th><th class="n">${T('left')}</th></tr></thead><tbody>${bal}</tbody></table>`:''}
   ${approved&&pw?`<div style="margin-top:14px"><label for="freason">${T('editReason')} *</label><input id="freason" maxlength="300" placeholder="${esc(T('editReasonPh'))}"></div>`:''}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button>${approved&&pw?`<button class="ghost" id="fpush" title="${esc(T('pushHint'))}">↻ ${T('pushBtn')}</button><button id="fsave">${T('save')}</button>`:''}
   ${!approved&&!ro?`<button class="ghost" id="fdraft">${T('saveDraft')}</button><button id="fsubmit">${T('submitReg')}</button>`:''}${reg&&reg.reg==='submitted'&&boss()?`<button class="ghost" data-rno="${reg.id}">${T('reject')}</button><button data-rok="${reg.id}">${T('approve')}</button>`:''}</div>`,true);
+  const cShow=()=>{$('cwrap').hidden=($('fkind')?v('fkind'):curKind)!=='C'};cShow();if($('fkind'))$('fkind').addEventListener('change',cShow);
+  M.querySelectorAll('input[name=cscope]').forEach(x=>x.onchange=()=>{$('capps').style.display=x.value==='selected'&&x.checked?'flex':'none'});
   if(ro){M.querySelectorAll('.box input,.box select,.box textarea').forEach(x=>x.disabled=true);return}
   const body=mode=>({id,pw,mode,kind:$('fkind')?v('fkind'):'',name:v('fname'),nick:v('fnick'),ic:v('fic'),dob:v('fdob'),gender:v('fgen'),nat:v('fnat'),marital:v('fmar'),children:v('fkid'),
     phone:v('fphone'),email:v('femail'),address:v('faddr'),emergency:v('femg'),dept:v('fdept'),pos:v('fpos'),to:v('fto'),type:v('ftype'),status:v('fstat'),
-    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value,reason:$('freason')?$('freason').value:''});
+    join:v('fjoin'),confirm:v('fconf'),end:v('fend'),al:v('fal'),epf:v('fepf'),socso:v('fsocso'),tax:v('ftax'),notes:$('fnotes').value,reason:$('freason')?$('freason').value:'',...cVals()});
   if($('fpush'))$('fpush').onclick=async e=>{e.target.disabled=true;const r=await api('staffPush',{id});e.target.disabled=false;if(r)pushToast(r.pushed)};
-  if($('fsave'))$('fsave').onclick=async()=>{if(!v('freason'))return toast(T('t_editreason'),1);const r=await api('staffSave',body('edit'));if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));load()}};
+  if($('fsave'))$('fsave').onclick=async()=>{if(!v('freason'))return toast(T('t_editreason'),1);const r=await api('staffSave',body('edit'));if(r){M.classList.remove('on');if(r.pushed&&r.pushed.length)pushToast(r.pushed,true);else toast(T('t_saved'));await load();cPwShow(r)}};
   const go=mode=>async()=>{const r=await api('staffSave',body(mode));if(r){M.classList.remove('on');toast(T(mode==='submit'?'regSentT':'regDraftT'));sub.staff='reg';tab='staff';load()}};
   if($('fdraft'))$('fdraft').onclick=go('draft');
   if($('fsubmit'))$('fsubmit').onclick=go('submit');
@@ -301,12 +329,13 @@ function staffSheet(s){const c=D.company||{},row=(a,b)=>`<tr><th>${esc(a)}</th><
   ${row(T('nat'),T('nat_'+s.nat))}${row(T('marital'),T('mar_'+s.marital))}${row(T('children'),String(s.children??0))}${row(T('phone'),s.phone)}${row(T('email'),s.email)}${row(T('address'),s.address)}${row(T('emergency'),s.emergency)}</table>
   <h3>${T('secJob')}</h3><table class="kv">${row(T('dept'),s.dept)}${row(T('pos'),s.pos)}${row(T('reportsTo'),s.to?s.to+' · '+(byNo(s.to)?.name||''):'')}${row(T('empType'),T('ty_'+s.type))}${row(T('status'),T('st_'+s.status))}
   ${row(T('join'),s.join)}${row(T('confirm'),s.confirm)}${row(T('endDate'),s.end)}</table>
+  ${/^MIT-C/.test(s.no||'')?`<h3>${T('secC')}</h3><table class="kv">${row(T('cScope'),!s.cScope?T('cNone'):s.cScope==='all'?T('cAll'):s.cApps.map(a=>T('ap_'+a)).join(', '))}${row(T('cRights'),s.cScope?[s.cApprove&&T('cApprove'),s.cEdit&&T('cEdit')].filter(Boolean).join(' · ')||T('cRO'):'—')}${row(T('secC'),T(s.cOpen?'cOpen':'cClosed'))}</table>`:''}
   <h3>${T('secStat')}</h3><table class="kv">${row(T('epf'),s.epf)}${row(T('socso'),s.socso)}${row(T('tax'),s.tax)}</table>
   <h3>${T('secLeave')} ${y}</h3><table class="kv">${['AL','SL','HL'].map(k=>{const e=entitled(s,k,y),u=takenOf(s.id,k,y);return row(T('lt_'+k),`${T('entitled')} ${e} · ${T('taken')} ${u} · ${T('left')} ${e-u}`)}).join('')}</table>
   ${s.notes?`<h3>${T('notes')}</h3><p style="white-space:pre-wrap">${esc(s.notes)}</p>`:''}
   <p class="hint" style="margin-top:16px">${T('preparedBy')}: ${esc(uname(s.madeBy)||'—')} · ${T('approvedBy')}: ${esc(uname(s.okBy)||'—')}${s.okAt?' · '+esc(s.okAt):''}</p></div>`}
 function staffView(id){const s=D.staff.find(x=>x.id===id);if(!s)return;
-  modal(`<div class="phead" style="margin-bottom:8px"><div class="acts" style="margin-left:auto">${canEditStaff()?`<button class="ghost sm" data-ste="${id}">${T('edit')}</button>`:''}<button id="vprint">🖨 ${T('print')} (A4)</button></div></div>${staffSheet(s)}
+  modal(`<div class="phead" style="margin-bottom:8px"><div class="acts" style="margin-left:auto">${canEditStaff()?`<button class="ghost sm" data-ste="${id}">${T('edit')}</button>`:''}${s.cOpen&&!me.clevel&&(me.role==='MA'||me.role==='HOD')?`<button class="ghost sm" data-creset="${id}" data-cno="${esc(s.no)}">🔑 ${T('cReset')}</button>`:''}<button id="vprint">🖨 ${T('print')} (A4)</button></div></div>${staffSheet(s)}
   <div class="foot"><button class="ghost" data-x>${T('close')}</button></div>`,true);
   $('vprint').onclick=()=>{$('print').innerHTML=staffSheet(s);window.print()}}
 /* ---------- new staff registrations ---------- */
@@ -557,7 +586,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.ppay)return payEdit(+d.ppay);
   if(d.ropen)return staffForm(+d.ropen);
   if(d.rno)return regReject(+d.rno);
-  if(d.rok){b.disabled=true;const r=await api('staffApprove',{id:+d.rok});b.disabled=false;if(r){M.classList.remove('on');toast(T('regOk',{no:r.no}));load()}return}
+  if(d.rok){b.disabled=true;const r=await api('staffApprove',{id:+d.rok});b.disabled=false;if(r){M.classList.remove('on');toast(T('regOk',{no:r.no}));await load();cPwShow({...r,cNo:r.no})}return}
+  if(d.creset){if(!d.ok){d.ok=1;b.textContent=T('cResetAsk',{no:d.cno});return}const r=await api('cReset',{id:+d.creset});if(r)cPwShow({...r,reset:1});return}
   if(d.rdel){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('staffDelete',{id:+d.rdel})){toast(T('t_saved'));load()}return}
   if(d.lok||d.lno){if(await api('leaveDecide',{id:+(d.lok||d.lno),ok:!!d.lok})){toast(T(d.lok?'lst_approved':'lst_rejected'));load()}return}
   if(d.lcx){if(!d.ok){d.ok=1;b.textContent=T('delAsk');return}if(await api('leaveCancel',{id:+d.lcx})){toast(T('lst_cancelled'));MD=null;load()}return}

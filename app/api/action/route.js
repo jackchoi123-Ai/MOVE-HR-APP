@@ -6,6 +6,7 @@ import { computeSlip } from '@/lib/payroll';
 import { APPS, staffFeed, pushStaff, profileOf, assignStaffNos } from '@/lib/links';
 import { KINDS, MIT_RE, withNextStaffNo, withKind, staffForAccount } from '@/lib/staffno';
 import { dd } from '@/lib/fmt';
+import { cAccessIn, syncCUser, pushCLevel, cLabel, tempPassword, isCNo } from '@/lib/clevel';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,7 +112,7 @@ async function staffNoFor(v, userId) {
 const isBoss = me => me.role === 'MA' || me.role === 'HOD';
 // Editing / deleting someone in the staff list: Master Admin always; HOD only while Master Admin has it switched on
 async function hodStaffEditOn() { return (await sql`SELECT value FROM settings WHERE key = 'access'`)[0]?.value?.hodStaffEdit !== false; }
-async function canEditStaff(me) { return me.role === 'MA' || (me.role === 'HOD' && (await hodStaffEditOn())); }
+async function canEditStaff(me) { if (me.clevel) return !!me.c?.edit; return me.role === 'MA' || (me.role === 'HOD' && (await hodStaffEditOn())); }
 // Editing or deleting someone in the staff list needs the signed-in HOD / Master Admin's own password
 async function checkPw(me, pw) {
   const u = (await sql`SELECT password_hash FROM users WHERE id = ${me.id}`)[0];
@@ -169,6 +170,11 @@ const A = {
         confirm_date = ${v.confirm_date}, end_date = ${v.end_date}, epf_no = ${v.epf_no}, socso_no = ${v.socso_no}, tax_no = ${v.tax_no},
         notes = ${v.notes}, al_days = ${v.al_days}, updated_at = now() WHERE id = ${s.id}`;
       const ch = [];
+      // C Level access: set by HOD / Master Admin (a C Level person cannot change anyone's access, their own included)
+      const ca = me.clevel ? { c_scope: s.c_scope, c_apps: s.c_apps, c_approve: s.c_approve, c_edit: s.c_edit } : cAccessIn(b, kind);
+      if (kind !== 'C') Object.assign(ca, { c_scope: null, c_apps: null, c_approve: false, c_edit: false });
+      await sql`UPDATE staff SET c_scope = ${ca.c_scope}, c_apps = ${ca.c_apps}, c_approve = ${ca.c_approve}, c_edit = ${ca.c_edit} WHERE id = ${s.id}`;
+      if (cLabel(s) !== cLabel(ca)) ch.push(`C Level access: ${cLabel(s)} → ${cLabel(ca)}`);
       let newNo = withKind(s.staff_no, kind);
       if (newNo === null) {
         // moving into or out of freelance: a new number from the other series (the old one is kept in the audit trail)
@@ -187,8 +193,13 @@ const A = {
       }
       await audit(me.username, 'Edited staff (password confirmed)', `${newNo} · ${v.name}${ch.length ? ' · ' + ch.join(' · ') : ' · no field changed'} · reason: ${why}`);
       // HR is the source: send the updated details to this person's accounts in the other MOVE apps
-      const pushed = await pushStaff(sql, (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0]);
-      return { ok: true, id: s.id, pushed };
+      const now = (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0];
+      const pushed = await pushStaff(sql, now);
+      const cu = await syncCUser(sql, now);
+      if (cu.opened) await audit(me.username, 'Opened C Level sign-in', `${now.staff_no} · ${now.name} · ${cLabel(now)}`);
+      if (cu.closed) await audit(me.username, 'Closed C Level sign-in', `${now.staff_no} · ${now.name}`);
+      if (isCNo(now.staff_no) && (s.c_scope || now.c_scope)) await pushCLevel(now);
+      return { ok: true, id: s.id, pushed, cPassword: cu.password || null, cNo: cu.opened ? now.staff_no : null };
     }
 
     // ----- a registration (new staff): draft, or sent back after rejection -----
@@ -196,6 +207,7 @@ const A = {
     if (s && !isBoss(me) && s.created_by !== me.username) throw new Err('t_denied');
     if (submit) full();
     const st = submit ? 'submitted' : 'draft';
+    const ca = cAccessIn(b, kind);
     let id = s?.id;
     if (s) {
       const v = f;
@@ -204,15 +216,18 @@ const A = {
         address = ${v.address}, emergency = ${v.emergency}, emp_type = ${v.emp_type}, status = ${v.status}, join_date = ${v.join_date},
         confirm_date = ${v.confirm_date}, end_date = ${v.end_date}, epf_no = ${v.epf_no}, socso_no = ${v.socso_no}, tax_no = ${v.tax_no},
         notes = ${v.notes}, al_days = ${v.al_days}, reg_kind = ${kind}, reg_status = ${st},
+        c_scope = ${ca.c_scope}, c_apps = ${ca.c_apps}, c_approve = ${ca.c_approve}, c_edit = ${ca.c_edit},
         submitted_by = ${submit ? me.username : s.submitted_by}, submitted_at = ${submit ? new Date() : s.submitted_at}, updated_at = now() WHERE id = ${s.id}`;
     } else {
       const v = f;
       id = (await sql`INSERT INTO staff (staff_no, name, nickname, dept, position, reports_to, ic_no, dob, gender, nationality, marital, children, phone, email, address, emergency,
-          emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, created_by, reg_status, reg_kind, submitted_by, submitted_at)
+          emp_type, status, join_date, confirm_date, end_date, epf_no, socso_no, tax_no, notes, al_days, created_by, reg_status, reg_kind, submitted_by, submitted_at,
+          c_scope, c_apps, c_approve, c_edit)
         VALUES (NULL, ${v.name}, ${v.nickname}, ${v.dept}, ${v.position}, ${v.reports_to}, ${v.ic_no}, ${v.dob}, ${v.gender}, ${v.nationality}, ${v.marital}, ${v.children},
           ${v.phone}, ${v.email}, ${v.address}, ${v.emergency}, ${v.emp_type}, ${v.status}, ${v.join_date}, ${v.confirm_date}, ${v.end_date},
           ${v.epf_no}, ${v.socso_no}, ${v.tax_no}, ${v.notes}, ${v.al_days}, ${me.username}, ${st}, ${kind},
-          ${submit ? me.username : null}, ${submit ? new Date() : null})
+          ${submit ? me.username : null}, ${submit ? new Date() : null},
+          ${ca.c_scope}, ${ca.c_apps}, ${ca.c_approve}, ${ca.c_edit})
         RETURNING id`)[0].id;
     }
     await audit(me.username, submit ? 'Submitted new staff for approval' : 'Saved new staff draft', `#${id} · ${name}${nickname ? ` (${nickname})` : ''} · ${f.dept}${kind ? ' · ' + kind : ''}`);
@@ -227,6 +242,19 @@ const A = {
     await audit(me.username, 'Opened staff record for editing (password confirmed)', `${s.staff_no} · ${s.name}`);
     return { ok: true };
   },
+  // HOD / Master Admin: a new first password for a C Level person (shown once; they can change it in any MOVE system)
+  async cReset(me, b) {
+    if (me.clevel || !isBoss(me)) throw new Err('t_denied');
+    const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)} AND reg_status = 'approved'`)[0];
+    if (!s) throw new Err('t_stale');
+    const u = (await sql`SELECT id FROM users WHERE clevel AND c_staff = ${s.staff_no} AND active`)[0];
+    if (!u) throw new Err('t_cnone');
+    const password = tempPassword();
+    await sql`UPDATE users SET password_hash = ${await bcrypt.hash(password, 10)} WHERE id = ${u.id}`;
+    await sql`DELETE FROM login_fails WHERE ukey = ${'c:' + s.staff_no.toLowerCase()} OR ukey = ${s.staff_no.toLowerCase()}`;
+    await audit(me.username, 'Reset C Level password', `${s.staff_no} · ${s.name}`);
+    return { ok: true, cPassword: password, cNo: s.staff_no };
+  },
   async staffApprove(me, b) {
     if (!isBoss(me)) throw new Err('t_denied');
     const s = (await sql`SELECT * FROM staff WHERE id = ${Number(b.id)}`)[0];
@@ -235,7 +263,13 @@ const A = {
     const { no } = await withNextStaffNo(s.reg_kind || 'B', async no => (await sql`UPDATE staff SET staff_no = ${no}, reg_status = 'approved',
       approved_by = ${me.username}, approved_at = now(), reg_note = NULL, updated_at = now() WHERE id = ${s.id} AND reg_status = 'submitted' RETURNING id`)[0]?.id);
     await audit(me.username, 'Approved new staff', `${no} · ${s.name}${s.nickname ? ` (${s.nickname})` : ''} · ${s.dept} · submitted by ${s.submitted_by || s.created_by}`);
-    return { ok: true, no };
+    const now = (await sql`SELECT * FROM staff WHERE id = ${s.id}`)[0];
+    const cu = await syncCUser(sql, now);
+    if (cu.opened) {
+      await audit(me.username, 'Opened C Level sign-in', `${no} · ${s.name} · ${cLabel(now)}`);
+      await pushCLevel(now);
+    }
+    return { ok: true, no, cPassword: cu.password || null };
   },
   async staffReject(me, b) {
     if (!isBoss(me)) throw new Err('t_denied');
@@ -558,6 +592,10 @@ const A = {
   },
 };
 
+const C_FREE = ['myPassword', 'pwCheck'];
+const C_APPROVE = ['staffApprove', 'staffReject', 'leaveDecide', 'payLock'];
+const C_NEVER = ['userCreate', 'userEdit', 'userReset', 'accessSave', 'settingsSave', 'payUnlock', 'cReset'];
+
 export async function POST(req) {
   const me = await currentUser();
   if (!me) return Response.json({ error: 'session' }, { status: 401 });
@@ -565,6 +603,11 @@ export async function POST(req) {
   const fn = A[b.op];
   if (!fn) return Response.json({ error: 't_denied' }, { status: 400 });
   if (me.must_change && b.op !== 'myPassword') return Response.json({ error: 'mustChange' }, { status: 403 });
+  // C Level: view everything; approve only with "approve", create / change only with "edit"; never users or system settings
+  if (me.clevel && !C_FREE.includes(b.op)) {
+    if (C_NEVER.includes(b.op)) return Response.json({ error: 't_cnever' }, { status: 403 });
+    if (C_APPROVE.includes(b.op) ? !me.c?.approve : !me.c?.edit) return Response.json({ error: C_APPROVE.includes(b.op) ? 't_cnoapprove' : 't_creadonly' }, { status: 403 });
+  }
   try {
     return Response.json(await fn(me, b));
   } catch (e) {
